@@ -16,7 +16,7 @@ Så åbner i en ny terminal og går ing i frontend/ folderen. Der skriver i:
 pnpm run dev
 ```
 
-**NOTE:** husk at kør `pnpm` i før så i har dependencies installeret
+**NOTE:** husk at kør `pnpm i` før så i har dependencies installeret
 
 Det vil køre frontend react serveren på port 5173. Hvis I nu går ind i linked burde ping apien køre. 
 
