@@ -7,7 +7,7 @@ function App() {
   const [message, setMessage] = useState<string>();
 
   useEffect(() => { 
-    axios.get("http://localhost:8080/api/").then(response => {
+    axios.get("/api/").then(response => {
       
       if (response.data) {
         setMessage(response.data);
