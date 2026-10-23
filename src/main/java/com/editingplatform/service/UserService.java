@@ -16,7 +16,7 @@ public class UserService {
 
     public void createUser(User user) {
 
-        if (user.getName().length() > 4) {
+        if (user.getName().length() < 4) {
             throw new IllegalArgumentException("Name too short");
         }
         
