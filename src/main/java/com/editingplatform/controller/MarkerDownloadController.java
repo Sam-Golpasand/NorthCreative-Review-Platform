@@ -1,5 +1,6 @@
 package com.editingplatform.controller;
 
+import java.util.UUID;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.http.MediaType;
@@ -11,31 +12,29 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.editingplatform.service.MarkerExportService;
+import com.editingplatform.service.MarkerDownloadService;
 
 @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "http://localhost:5173")
 
-public class MarkerExportController {
+public class MarkerDownloadController {
 
-    private final MarkerExportService markerExportService;
+    private final MarkerDownloadService markerDownloadService;
 
-    public MarkerExportController(MarkerExportService markerExportService) {
-        this.markerExportService = markerExportService;
+    public MarkerDownloadController(MarkerDownloadService markerDownloadService) {
+        this.markerDownloadService = markerDownloadService;
     }
     
-    @GetMapping("/projects/{projectId}/markers/export")
-    public ResponseEntity<byte[]> getMarkers(@PathVariable String projectId) {
+@GetMapping("/projects/{projectId}/versions/{versionId}/markers/download")
+    public ResponseEntity<byte[]> getMarkers(@PathVariable UUID projectId, @PathVariable UUID versionId) {
 
-        // For testing purpese 
-        // convert the test string into a byte array using UTF-8 encoding
         // TODO: Replace this with the actual .edl file generated (Sam)
-        String content = "ths is a test markers";
-        byte[] fileContent = content.getBytes(StandardCharsets.UTF_8);
+        byte[] fileContent = markerDownloadService.downloadMarkers(projectId, versionId);
 
         // Removes the file extension and invalid filename characters,
         // then replaces spaces with "_".
+        // TODO: Implement the video title
         String videoTitle = "Test video";
         String cleanTitle = videoTitle
             .replaceAll("\\.[^.]+$", "") // Removes the file extension
