@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS users (
-    id UUID NOT NULL DEFAULT RANDOM_UUID(),
+    id UUID NOT NULL,
     email VARCHAR(255) NOT NULL,
     password_hash VARCHAR(100) NOT NULL,
     role VARCHAR(20) NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE TABLE IF NOT EXISTS projects (
-    id UUID NOT NULL DEFAULT RANDOM_UUID(),
+    id UUID NOT NULL,
     title VARCHAR(255) NOT NULL,
     created_by UUID NOT NULL,
     PRIMARY KEY (id),
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS project_members (
     CONSTRAINT fk_project_members_user_id FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
-CREATE TABLE IF NOT EXISTS video_versions (
+CREATE TABLE IF NOT EXISTS video (
     id UUID NOT NULL,
     version_no INT NOT NULL,
     project_id UUID NOT NULL,
@@ -32,13 +32,13 @@ CREATE TABLE IF NOT EXISTS video_versions (
     file_path VARCHAR(255) NOT NULL,
     created_at TIMESTAMP NOT NULL,
     PRIMARY KEY (id),
-    CONSTRAINT fk_video_versions_project_id FOREIGN KEY (project_id) REFERENCES projects (id),
-    CONSTRAINT fk_video_versions_uploader_id FOREIGN KEY (uploader_id) REFERENCES users (id)
+    CONSTRAINT fk_video_project_id FOREIGN KEY (project_id) REFERENCES projects (id),
+    CONSTRAINT fk_video_uploader_id FOREIGN KEY (uploader_id) REFERENCES users (id)
 );
 
 CREATE TABLE IF NOT EXISTS notes (
     id UUID NOT NULL,
-    video_version_id UUID NOT NULL,
+    video_id UUID NOT NULL,
     author_id UUID NOT NULL,
     time_stamp VARCHAR(20),
     note_duration FLOAT NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS notes (
     color VARCHAR(20) NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT chk_notes_status CHECK (status IN ('ORPHANED', 'ACTIVE')),
-    CONSTRAINT fk_notes_video_version_id FOREIGN KEY (video_version_id) REFERENCES video_versions (id),
+    CONSTRAINT fk_notes_video_version_id FOREIGN KEY (video_id) REFERENCES video (id),
     CONSTRAINT fk_notes_author_id FOREIGN KEY (author_id) REFERENCES users (id)
 );
 

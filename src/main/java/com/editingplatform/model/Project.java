@@ -22,7 +22,7 @@ public class Project {
     @JoinColumn(name = "created_by", nullable = false)
     private User createdBy;
 
-    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH, CascadeType.PERSIST})
+    @ManyToMany()
     @JoinTable(
             name = "project_members",
             joinColumns = @JoinColumn(name = "project_id"),
@@ -34,9 +34,6 @@ public class Project {
         return id;
     }
 
-    public void setId(UUID id) {
-        this.id = id;
-    }
 
     public String getTitle() {
         return title;

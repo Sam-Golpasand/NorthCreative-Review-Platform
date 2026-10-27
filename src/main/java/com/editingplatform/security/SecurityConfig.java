@@ -20,11 +20,11 @@ public class SecurityConfig {
 
         // define query to retrieve user by username
         manager.setUsersByUsernameQuery(
-                "SELECT email, password, true FROM users WHERE name=?");
+                "SELECT email, password_hash, true FROM users WHERE email=?");
 
         // define query to retrieve roles by username
         manager.setAuthoritiesByUsernameQuery(
-                "SELECT email, CONCAT('ROLE_', role) FROM users WHERE name=?");
+                "SELECT email, CONCAT('ROLE_', role) FROM users WHERE email=?");
         return manager;
     }
 

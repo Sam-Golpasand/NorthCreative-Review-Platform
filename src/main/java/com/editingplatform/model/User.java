@@ -19,7 +19,7 @@ public class User {
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    //this stores the password as a hash. @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    //this stores the password as a hash.
     // @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) Does so the password isnt returned when reading the object
     @Column(name = "password_hash", nullable = false)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
@@ -36,10 +36,6 @@ public class User {
 
     public UUID getId() {
         return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
     }
 
     public String getEmail() {
