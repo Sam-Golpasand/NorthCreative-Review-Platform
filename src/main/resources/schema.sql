@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS video (
     created_at TIMESTAMP NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT fk_video_project_id FOREIGN KEY (project_id) REFERENCES projects (id),
-    CONSTRAINT fk_video_uploader_id FOREIGN KEY (uploader_id) REFERENCES users (id)
+    CONSTRAINT fk_video_uploader_id FOREIGN KEY (uploader_id) REFERENCES users (id),
+    CONSTRAINT uq_video_project_version UNIQUE (project_id, version_no)
 );
 
 CREATE TABLE IF NOT EXISTS notes (
@@ -45,6 +46,7 @@ CREATE TABLE IF NOT EXISTS notes (
     is_published BOOLEAN NOT NULL,
     status VARCHAR(20) NOT NULL,
     color VARCHAR(20) NOT NULL,
+    comment VARCHAR (1000) NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT chk_notes_status CHECK (status IN ('ORPHANED', 'ACTIVE')),
     CONSTRAINT fk_notes_video_version_id FOREIGN KEY (video_id) REFERENCES video (id),

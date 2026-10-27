@@ -37,6 +37,9 @@ public class Note {
     @Column(name = "color", nullable = false)
     private String color;
 
+    @Column(name = "comment", nullable = false)
+    private String comment;
+
     public UUID getId() {
         return id;
     }
@@ -95,6 +98,14 @@ public class Note {
 
     public void setColor(String color) {
         this.color = color;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
     }
 
     @Override

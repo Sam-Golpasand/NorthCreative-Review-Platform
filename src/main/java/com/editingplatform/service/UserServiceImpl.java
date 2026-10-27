@@ -24,29 +24,5 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(user);
     }
 }
-//
-//import com.editingplatform.model.User;
-//import org.springframework.stereotype.Service;
-//import com.editingplatform.repository.UserRepository;
-//
-//@Service
-//public class UserServiceImpl {
-//
-//    private final UserRepository userRepository;
-//
-//    public UserServiceImpl(UserRepository userRepository) {
-//        this.userRepository = userRepository;
-//    }
-//
-//    public void createUser(User user) {
-//
-//        if (user.getName().length() < 4) {
-//            throw new IllegalArgumentException("Name too short");
-//        }
-//
-//        userRepository.save(user);
-//    }
-//
-//
-//}
+
 
