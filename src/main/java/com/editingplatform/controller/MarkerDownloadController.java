@@ -48,4 +48,11 @@ public class MarkerDownloadController {
             .contentType(MediaType.TEXT_PLAIN)
             .body(fileContent);
     }
+    
+    @GetMapping("/test/")
+        public void getMarkers() {
+    
+            markerDownloadService.downloadMarkers(UUID.randomUUID(), UUID.randomUUID());
+    
+        }
 }
