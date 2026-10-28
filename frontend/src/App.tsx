@@ -1,3 +1,14 @@
+import VideoNotes from './Components/VideoNotes';
+
+function App() {
+return (
+  <VideoNotes />
+)
+}
+
+export default App;
+
+/**
 import axios from 'axios'
 import { useEffect, useState } from 'react';
 
@@ -27,3 +38,4 @@ function App() {
 }
 
 export default App
+**/
