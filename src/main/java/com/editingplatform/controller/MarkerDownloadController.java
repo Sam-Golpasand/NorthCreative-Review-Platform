@@ -1,7 +1,6 @@
 package com.editingplatform.controller;
 
 import java.util.UUID;
-import java.nio.charset.StandardCharsets;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.HttpHeaders;
