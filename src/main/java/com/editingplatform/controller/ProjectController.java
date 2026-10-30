@@ -1,21 +1,64 @@
 package com.editingplatform.controller;
 
 
+import com.editingplatform.dtos.ProjectDetailsDTO;
+import com.editingplatform.dtos.ProjectSummaryDTO;
+import com.editingplatform.dtos.VersionSummaryDTO;
 import com.editingplatform.service.ProjectService;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
-@RequestMapping("api/projects")
+@RequestMapping("/api/projects")
 @CrossOrigin(origins = "http://localhost:5173")
 public class ProjectController {
-    private ProjectService projectService;
 
-    public ProjectController(ProjectService projectService) {this.projectService = projectService;}
+    private final ProjectService projectService;
+
+    public ProjectController(ProjectService projectService) {
+        this.projectService = projectService;
+    }
 
     @GetMapping
+    public ResponseEntity<List<ProjectSummaryDTO>> getProjectsForUser(
+            @RequestParam UUID userId) {
 
+        return ResponseEntity.ok(
+                projectService.getProjectsForCurrentUser(userId)
+        );
+    }
 
+    @GetMapping("/{projectId}")
+    public ResponseEntity<ProjectDetailsDTO> getProjectDetails(
+            @PathVariable UUID projectId,
+            @RequestParam UUID userId) {
+
+        return ResponseEntity.ok(
+                projectService.getProjectDetails(projectId, userId)
+        );
+    }
+
+    @GetMapping("/{projectId}/versions/latest")
+    public ResponseEntity<VersionSummaryDTO> getLatestVersion(
+            @PathVariable UUID projectId,
+            @RequestParam UUID userId) {
+
+        return ResponseEntity.ok(
+                projectService.getLatestVersion(projectId, userId)
+        );
+    }
+
+    @GetMapping("/{projectId}/versions/{versionNo}")
+    public ResponseEntity<VersionSummaryDTO> getVersion(
+            @PathVariable UUID projectId,
+            @PathVariable int versionNo,
+            @RequestParam UUID userId) {
+
+        return ResponseEntity.ok(
+                projectService.getVersion(projectId, versionNo, userId)
+        );
+    }
 }
