@@ -22,6 +22,8 @@ public class ProjectController {
         this.projectService = projectService;
     }
 
+
+    // Til overview af alle projects for en user
     @GetMapping
     public ResponseEntity<List<ProjectSummaryDTO>> getProjectsForUser(
             @RequestParam UUID userId) {
@@ -30,6 +32,7 @@ public class ProjectController {
                 projectService.getProjectsForCurrentUser(userId)
         );
     }
+
 
     @GetMapping("/{projectId}")
     public ResponseEntity<ProjectDetailsDTO> getProjectDetails(
@@ -41,6 +44,7 @@ public class ProjectController {
         );
     }
 
+    // Til at finde latest version
     @GetMapping("/{projectId}/versions/latest")
     public ResponseEntity<VersionSummaryDTO> getLatestVersion(
             @PathVariable UUID projectId,
@@ -51,6 +55,7 @@ public class ProjectController {
         );
     }
 
+    // Find specifik version
     @GetMapping("/{projectId}/versions/{versionNo}")
     public ResponseEntity<VersionSummaryDTO> getVersion(
             @PathVariable UUID projectId,
