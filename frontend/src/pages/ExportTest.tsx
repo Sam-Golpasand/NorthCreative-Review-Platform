@@ -6,6 +6,7 @@ export default function Export() {
   async function exportMarkers() {
     try { 
       console.log("export Started")
+      // TODO Replace the request to include project id and verison
       const response = await axios.get<Blob>("/api/exportTest", {
         responseType: "blob"
       });
@@ -21,6 +22,7 @@ export default function Export() {
 
           link.click();
 
+          
           link.parentNode.removeChild(link);
       
     } catch (e) {
