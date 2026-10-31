@@ -7,7 +7,7 @@ type LoginPageProps = {
   onLogin?: (role: UserRole) => void
 }
 
-function LoginPage({ onLogin }: LoginPageProps) {
+export default function LoginPage({ onLogin }: LoginPageProps) {
   const [selectedRole, setSelectedRole] = useState<UserRole>('editor')
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -206,4 +206,3 @@ function LoginPage({ onLogin }: LoginPageProps) {
   )
 }
 
-export default LoginPage
