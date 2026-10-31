@@ -5,6 +5,8 @@ target/
 !**/src/test/**/target/
 data/
 
+data/
+
 ### STS ###
 .apt_generated
 .classpath

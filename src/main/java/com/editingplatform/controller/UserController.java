@@ -1,10 +1,10 @@
 package com.editingplatform.controller;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 import com.editingplatform.model.User;
 import com.editingplatform.service.UserService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import com.editingplatform.service.UserServiceImpl;
 
 @RestController 
 @RequestMapping("api/user")

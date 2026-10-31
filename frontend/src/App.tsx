@@ -1,28 +1,20 @@
-import axios from 'axios'
-import { useEffect, useState } from 'react';
-
+import { BrowserRouter, Routes, Route} from "react-router-dom";
+import LoginPage from "./pages/LoginPage";
+import Home from "./pages/Home";
+import MainLayout from "./layouts/MainLayout";
 
 function App() {
-
-  const [message, setMessage] = useState<string>();
-
-  useEffect(() => { 
-    axios.get("/api/").then(response => {
-      
-      if (response.data) {
-        setMessage(response.data);
-      } else {
-        throw new Error("Couldn't connect to Springboot backend")
-      }
-    }).catch(e => {
-      console.error("There was an error: ", e);
-    })
-  }, [])
-  
   return (
-    <>
-      {message ? < h1 >{message}</h1 > : <h1> no connection 👉👈</h1>}
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<MainLayout />}>
+          
+          <Route path="/" element={<Home />} />
+        </Route>
+        
+        <Route path="/login" element={<LoginPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
