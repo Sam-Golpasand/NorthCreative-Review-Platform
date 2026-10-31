@@ -1,27 +1,10 @@
 package com.editingplatform.repository;
 
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
-
 import com.editingplatform.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-@Repository 
-public class UserRepository {
+public interface UserRepository extends JpaRepository<User, Integer> {
 
-    private final JdbcTemplate jdbcTemplate;
-    
-    public UserRepository(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
-    
-    public void save(User user) {
-        
-        String sql = "INSERT INTO users VALUES (?, ?)";
+    // that's it ... no need to write any code LOL!
 
-        jdbcTemplate.update(sql,
-            user.getName(),
-            user.getRole());
-        
-    }
-    
 }

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.editingplatform.service.MarkerDownloadService;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("api")
 @CrossOrigin(origins = "http://localhost:5173")
 
 public class MarkerDownloadController {
@@ -49,10 +49,13 @@ public class MarkerDownloadController {
             .body(fileContent);
     }
     
-    @GetMapping("/test/")
-        public void getMarkers() {
+    @GetMapping("edlExport")
+        public byte[] getMarkers() {
     
-            markerDownloadService.downloadMarkers(UUID.randomUUID(), UUID.randomUUID());
+            byte[] edlFile = markerDownloadService.downloadMarkers(UUID.randomUUID(), UUID.randomUUID());
+
+            System.out.print("Now we are sending " + edlFile);
     
+            return edlFile;
         }
 }

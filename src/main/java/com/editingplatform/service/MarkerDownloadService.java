@@ -3,6 +3,8 @@ package com.editingplatform.service;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Scanner;
 import java.util.UUID;
@@ -33,8 +35,9 @@ public class MarkerDownloadService {
             new Marker(25324, 23421, "alright last one", "purple")
         );
 
+        StringWriter stringWriter = new StringWriter();
 
-        try (PrintWriter writer = new PrintWriter(new FileWriter("./lol.edl"))) {
+        try (PrintWriter writer = new PrintWriter(stringWriter)) {
             
 
             writer.print("""
@@ -55,19 +58,25 @@ public class MarkerDownloadService {
                 } else {
                     index = "" + fakei;
                 }
+
+                String currentTimestamp = mmToString(markers.get(i).timestamp());
                 
-                writer.print(index + "  AX       V     C        00:00:00:00 00:00:00:01 " + mmToString(markers.get(i).timestamp()) + ":00 " + mmToString(markers.get(i).timestamp() + markers.get(i).duration()) + ":01\n");
-                writer.print("* LOC: " + mmToString(markers.get(i).timestamp()) + ":00 " + markers.get(i).color().toUpperCase() + " " + markers.get(i).comment() + "\n \n");
+                writer.print(index + "  AX       V     C        00:00:00:00 00:00:00:01 " + currentTimestamp + ":00 " + mmToString(markers.get(i).timestamp() + markers.get(i).duration()) + ":01\n");
+                writer.print("* LOC: " + currentTimestamp + ":00 " + markers.get(i).color().toUpperCase() + " " + markers.get(i).comment() + "\n \n");
             }
             
             System.out.println("Finished printing");
-        } catch (FileNotFoundException e) {
-            System.out.println("Cant find the file to print to: " + e);
         } catch (Exception e) {
             System.out.println("There was an error when creating the marker file: " + e);
         }
 
-        return null;
+        String edl = stringWriter.toString();
+
+        System.out.println(edl);
+        byte[] blob = edl.getBytes(StandardCharsets.UTF_8);
+        
+        System.out.println(blob);
+        return blob;
     }
     
     private String mmToString(long mm) {
