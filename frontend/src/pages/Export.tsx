@@ -1,0 +1,38 @@
+import axios from "axios";
+
+
+export default function Export() {
+
+  async function exportEdl() {
+    try { 
+      console.log("export Started")
+      const response = await axios.get<Blob>("/api/edlExport", {
+        responseType: "blob"
+      });
+        
+        
+          const url = window.URL.createObjectURL(response.data);
+          const link = document.createElement('a');
+
+          console.log(response.data);
+          link.href = url;
+          link.setAttribute("download", "lol.xml");
+          document.body.append(link);
+
+          link.click();
+
+          link.parentNode.removeChild(link);
+      
+    } catch (e) {
+      console.error("failed to download xml file", e);
+    }
+    }
+  
+  return (
+    <>
+      <button  onClick={exportEdl} style={{ padding: "8px 16px", border: "1px solid #ccc", borderRadius: "4px", backgroundColor: "#f5f5f5", cursor: "pointer" }}>
+        exportEdl
+      </button>
+      </>
+    )
+}

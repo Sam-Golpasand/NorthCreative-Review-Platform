@@ -32,6 +32,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(c -> c
                 .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
+                // This is only for testing. Remove later
+                .requestMatchers(HttpMethod.GET, "/api/edlExport").permitAll()
                 .anyRequest().authenticated());
         http.httpBasic(Customizer.withDefaults());
         http.csrf(csrf -> csrf.disable());

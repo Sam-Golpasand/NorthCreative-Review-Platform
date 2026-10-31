@@ -35,6 +35,80 @@ public class MarkerDownloadService {
             new Marker(25324, 23421, "alright last one", "purple")
         );
 
+        // String edl = toEdl(markers);
+        String edl = toXml(markers);
+
+        byte[] blob = edl.getBytes(StandardCharsets.UTF_8);
+        
+        return blob;
+    }
+    
+    private String mmToString(long mm) {
+    
+        long seconds = mm / 1000; 
+        int minutes = (int)seconds / 60;
+        int hours = (minutes / 60) + 1;
+        int remainingMinutes = minutes % 60;
+        int remainingSeconds = (int)seconds % 60; 
+    
+        return String.format("%02d:%02d:%02d", hours, remainingMinutes, remainingSeconds);
+    }
+
+
+    private String toXml(List<Marker> markers) {
+            StringWriter stringWriter = new StringWriter();
+    
+            try (PrintWriter writer = new PrintWriter(stringWriter)) {
+                writer.print("""
+                    <?xml version="1.0" encoding="UTF-8"?>
+                    <!DOCTYPE fcpxml>
+                    <fcpxml version="1.11">
+                        <resources>
+                            <!-- A generic 1080p format is required to instantiate a sequence -->
+                            <format id="r1" name="FFVideoFormat1080p24" frameDuration="100/2400s" width="1920" height="1080"/>
+                        </resources>
+                        <library>
+                            <event name="Imported Markers Event">
+                                <project name="Marker Sequence">
+                                    <sequence format="r1">
+                                        <spine>
+                                            <!-- A 24-hour gap clip to hold all the markers -->
+                                            <gap name="Marker Track" offset="0s" duration="86400s" start="0s">
+                    """);
+    
+                for (Marker marker : markers) {
+                    // Convert milliseconds to FCPX rational time format
+                    String start = marker.timestamp() + "/1000s";
+                    
+                    String duration = marker.duration() + "/1000s";
+                    
+                    
+                    writer.print(String.format(
+                        "                                            <marker start=\"%s\" duration=\"%s\" value=\"%s\" note=\"%s\"/>\n", 
+                        start, duration, marker.comment(), marker.color()
+                    ));
+                }
+    
+                writer.print("""
+                                            </gap>
+                                        </spine>
+                                    </sequence>
+                                </project>
+                            </event>
+                        </library>
+                    </fcpxml>
+                    """);
+                
+            } catch (Exception e) {
+                System.out.println("There was an error when creating the XML file: " + e);
+            }
+    
+            return stringWriter.toString();
+        }
+
+
+    private String toEdl(List<Marker> markers) {
+
         StringWriter stringWriter = new StringWriter();
 
         try (PrintWriter writer = new PrintWriter(stringWriter)) {
@@ -65,29 +139,13 @@ public class MarkerDownloadService {
                 writer.print("* LOC: " + currentTimestamp + ":00 " + markers.get(i).color().toUpperCase() + " " + markers.get(i).comment() + "\n \n");
             }
             
-            System.out.println("Finished printing");
         } catch (Exception e) {
             System.out.println("There was an error when creating the marker file: " + e);
         }
 
         String edl = stringWriter.toString();
-
-        System.out.println(edl);
-        byte[] blob = edl.getBytes(StandardCharsets.UTF_8);
         
-        System.out.println(blob);
-        return blob;
-    }
-    
-    private String mmToString(long mm) {
-    
-        long seconds = mm / 1000; 
-        int minutes = (int)seconds / 60;
-        int hours = (minutes / 60) + 1;
-        int remainingMinutes = minutes % 60;
-        int remainingSeconds = (int)seconds % 60; 
-    
-        return String.format("%02d:%02d:%02d", hours, remainingMinutes, remainingSeconds);
+        return edl;
     }
 }
 
