@@ -3,10 +3,10 @@ import axios from "axios";
 
 export default function Export() {
 
-  async function exportEdl() {
+  async function exportMarkers() {
     try { 
       console.log("export Started")
-      const response = await axios.get<Blob>("/api/edlExport", {
+      const response = await axios.get<Blob>("/api/exportTest", {
         responseType: "blob"
       });
         
@@ -30,7 +30,7 @@ export default function Export() {
   
   return (
     <>
-      <button  onClick={exportEdl} style={{ padding: "8px 16px", border: "1px solid #ccc", borderRadius: "4px", backgroundColor: "#f5f5f5", cursor: "pointer" }}>
+      <button  onClick={exportMarkers} style={{ padding: "8px 16px", border: "1px solid #ccc", borderRadius: "4px", backgroundColor: "#f5f5f5", cursor: "pointer" }}>
         exportEdl
       </button>
       </>

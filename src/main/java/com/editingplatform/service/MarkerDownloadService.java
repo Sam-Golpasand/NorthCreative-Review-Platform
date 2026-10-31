@@ -1,12 +1,9 @@
 package com.editingplatform.service;
 
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Scanner;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -28,6 +25,7 @@ public class MarkerDownloadService {
     public byte[] downloadMarkers(UUID projectId, UUID versionID) {
         // List<Marker> markers = markerRepository.findMarkersByProjectAndVersion(projectId, versionID);
 
+        // TODO remove this once markers are in database
         List<Marker> markers = List.of(
             new Marker(12120, 2131, "lol", "red"),
             new Marker(15121, 2132, "lol marker 2", "blue"),
@@ -35,6 +33,7 @@ public class MarkerDownloadService {
             new Marker(25324, 23421, "alright last one", "purple")
         );
 
+        // We can make a switch statement for the next user stories. 
         // String edl = toEdl(markers);
         String edl = toXml(markers);
 
