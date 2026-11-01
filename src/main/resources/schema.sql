@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS notes (
     id UUID NOT NULL,
     video_id UUID NOT NULL,
     author_id UUID NOT NULL,
-    time_stamp VARCHAR(20),
+    time_stamp BIGINT NOT NULL,
     note_duration FLOAT NOT NULL,
     is_published BOOLEAN NOT NULL,
     status VARCHAR(20) NOT NULL,

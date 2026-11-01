@@ -22,7 +22,7 @@ public class Note {
     private User author;
 
     @Column(name = "time_stamp")
-    private String timeStamp;
+    private long timeStamp;
 
     @Column(name = "note_duration", nullable = false)
     private float noteDuration;
@@ -60,11 +60,11 @@ public class Note {
         this.author = user;
     }
 
-    public String getTimeStamp() {
+    public long getTimeStamp() {
         return timeStamp;
     }
 
-    public void setTimeStamp(String timeStamp) {
+    public void setTimeStamp(long timeStamp) {
         this.timeStamp = timeStamp;
     }
 

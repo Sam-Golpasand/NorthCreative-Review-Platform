@@ -31,7 +31,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(c -> c
-                .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/user/create").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/user/delete/*").hasRole("ADMIN")
+                // This is only for testing. Remove later
+                .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
                 .anyRequest().authenticated());
         http.httpBasic(Customizer.withDefaults());
         http.csrf(csrf -> csrf.disable());
