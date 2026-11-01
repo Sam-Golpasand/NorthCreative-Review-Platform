@@ -36,11 +36,12 @@ public class SecurityConfig {
         http.authorizeHttpRequests(c -> c
                 .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/").permitAll()
                 // Role rules here, could be, depending on endpoints:
                 //.requestMatchers(HttpMethod.POST, "/api/projects").hasRole("EDITOR")
                 //.requestMatchers(HttpMethod.POST, "/api/projects/*/versions").hasRole("EDITOR")
                 //.requestMatchers(HttpMethod.POST, "/api/projects/*/notes").hasRole("CUSTOMER")
-                .requestMatchers(HttpMethod.GET, "/api/", "/api/projects", "/api/projects/**").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/projects", "/api/projects/**").authenticated()
                 .anyRequest().denyAll());
         http.httpBasic(Customizer.withDefaults());
         http.csrf(csrf -> csrf.disable());
