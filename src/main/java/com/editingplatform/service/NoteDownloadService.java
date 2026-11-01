@@ -10,29 +10,31 @@ import org.springframework.stereotype.Service;
 
 import com.editingplatform.model.Note;
 import com.editingplatform.model.Status;
+import com.editingplatform.repository.NoteRepository;
 
 // TO Sam: Implement the connection to the .edl file generator here
 
 @Service 
 public class NoteDownloadService {
 
+    private final NoteRepository noteRepository;
+
+    public NoteDownloadService(NoteRepository noteRepository) {
+        this.noteRepository = noteRepository;
+    }
 
     public byte[] downloadNotes(UUID projectId, int versionId) {
-        // List<Note> notes = markerRepository.findMarkersByProjectAndVersion(projectId, versionID);
-
-        // TODO remove this once notes are in database
-        List<Note> notes = List.of(
-            createDummyNote(12120, 2131, "meow 1", "red"),
-            createDummyNote(15121, 2132, "Meowwwzas", "blue"),
-            createDummyNote(18122, 2133, "mew mew mew", "green"),
-            createDummyNote(25324, 23421, "Nyaaa~", "purple")
-        );
+        List<Note> notes = noteRepository.findExportableNotes(
+        projectId,
+        versionId,
+        Status.ACTIVE
+    );
 
         // We can make a switch statement for the next user stories. 
         // String edl = toEdl(notes);
-        String edl = toXml(notes);
+        String xml = toXml(notes);
 
-        byte[] blob = edl.getBytes(StandardCharsets.UTF_8);
+        byte[] blob = xml.getBytes(StandardCharsets.UTF_8);
         
         return blob;
     }
