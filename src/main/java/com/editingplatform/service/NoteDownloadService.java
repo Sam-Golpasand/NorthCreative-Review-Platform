@@ -30,9 +30,9 @@ public class NoteDownloadService {
 
         // We can make a switch statement for the next user stories. 
         // String edl = toEdl(notes);
-        String edl = toXml(notes);
+        String xml = toXml(notes);
 
-        byte[] blob = edl.getBytes(StandardCharsets.UTF_8);
+        byte[] blob = xml.getBytes(StandardCharsets.UTF_8);
         
         return blob;
     }
