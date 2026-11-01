@@ -22,8 +22,9 @@ export default function Export() {
 
           link.click();
 
-          
-          link.parentNode.removeChild(link);
+          if (link.parentNode) {
+            link.parentNode.removeChild(link);
+          } 
       
     } catch (e) {
       console.error("failed to download xml file", e);
