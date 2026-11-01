@@ -26,7 +26,7 @@ public class ProjectController {
     }
 
 
-    // Til overview af alle projects for en user
+    // For the overview of all the user's projects
     @GetMapping
     public ResponseEntity<List<ProjectSummaryDTO>> getProjectsForUser() {
 
@@ -35,7 +35,7 @@ public class ProjectController {
         );
     }
 
-
+    // Everything needed for displaying a single project (except the video)
     @GetMapping("/{projectId}")
     public ResponseEntity<ProjectDetailsDTO> getProjectDetails(
             @PathVariable UUID projectId) {
@@ -45,7 +45,7 @@ public class ProjectController {
         );
     }
 
-    // Til at finde latest version
+    // Find latest version
     @GetMapping("/{projectId}/versions/latest")
     public ResponseEntity<VersionSummaryDTO> getLatestVersion(
             @PathVariable UUID projectId) {
@@ -55,7 +55,7 @@ public class ProjectController {
         );
     }
 
-    // Find specifik version
+    // Find specific version
     @GetMapping("/{projectId}/versions/{versionNo}")
     public ResponseEntity<VersionSummaryDTO> getVersion(
             @PathVariable UUID projectId,
