@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.editingplatform.service.MarkerDownloadService;
+import com.editingplatform.service.NoteDownloadService;
 
 @RestController
 @RequestMapping("api")
@@ -16,16 +16,16 @@ import com.editingplatform.service.MarkerDownloadService;
 
 public class MarkerDownloadController {
 
-    private final MarkerDownloadService markerDownloadService;
+    private final NoteDownloadService markerDownloadService;
 
-    public MarkerDownloadController(MarkerDownloadService markerDownloadService) {
+    public MarkerDownloadController(NoteDownloadService markerDownloadService) {
         this.markerDownloadService = markerDownloadService;
     }
     
 @GetMapping("/projects/{projectId}/versions/{versionId}/markers/download")
     public byte[] getMarkers(@PathVariable UUID projectId, @PathVariable UUID versionId) {
         
-        byte[] edlFile = markerDownloadService.downloadMarkers(UUID.randomUUID(), UUID.randomUUID());
+        byte[] edlFile = markerDownloadService.downloadNotes(UUID.randomUUID(), UUID.randomUUID());
 
         return edlFile;
     }
@@ -33,7 +33,7 @@ public class MarkerDownloadController {
     @GetMapping("exportTest")
         public byte[] getMarkers() {
     
-            byte[] edlFile = markerDownloadService.downloadMarkers(UUID.randomUUID(), UUID.randomUUID());
+            byte[] edlFile = markerDownloadService.downloadNotes(UUID.randomUUID(), UUID.randomUUID());
 
             return edlFile;
         }

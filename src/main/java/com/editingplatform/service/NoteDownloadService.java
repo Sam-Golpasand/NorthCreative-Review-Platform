@@ -8,43 +8,50 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
-import com.editingplatform.model.Marker;
-import com.editingplatform.repository.MarkerRepository;
+import com.editingplatform.model.Note;
+import com.editingplatform.model.Status;
 
 // TO Sam: Implement the connection to the .edl file generator here
 
 @Service 
-public class MarkerDownloadService {
+public class NoteDownloadService {
 
-    private final MarkerRepository markerRepository;
 
-    public MarkerDownloadService(MarkerRepository markerRepository) {
-        this.markerRepository = markerRepository;
-    }
+    public byte[] downloadNotes(UUID projectId, UUID versionID) {
+        // List<Note> notes = markerRepository.findMarkersByProjectAndVersion(projectId, versionID);
 
-    public byte[] downloadMarkers(UUID projectId, UUID versionID) {
-        // List<Marker> markers = markerRepository.findMarkersByProjectAndVersion(projectId, versionID);
-
-        // TODO remove this once markers are in database
-        List<Marker> markers = List.of(
-            new Marker(12120, 2131, "lol", "red"),
-            new Marker(15121, 2132, "lol marker 2", "blue"),
-            new Marker(18122, 2133, "yet another marker", "green"),
-            new Marker(25324, 23421, "alright last one", "purple")
+        // TODO remove this once notes are in database
+        List<Note> notes = List.of(
+            createDummyNote(12120, 2131, "meow 1", "red"),
+            createDummyNote(15121, 2132, "Meowwwzas", "blue"),
+            createDummyNote(18122, 2133, "mew mew mew", "green"),
+            createDummyNote(25324, 23421, "Nyaaa~", "purple")
         );
 
         // We can make a switch statement for the next user stories. 
-        // String edl = toEdl(markers);
-        String edl = toXml(markers);
+        // String edl = toEdl(notes);
+        String edl = toXml(notes);
 
         byte[] blob = edl.getBytes(StandardCharsets.UTF_8);
         
         return blob;
     }
     
-    private String mmToString(long mm) {
+    // TODO also remove this after.
+    private Note createDummyNote(long timestampMs, long durationMs, String comment, String color) {
+        Note note = new Note();
+        note.setTimeStamp(timestampMs);
+        note.setNoteDuration(durationMs);
+        note.setComment(comment);
+        note.setColor(color);
+        note.setStatus(Status.ACTIVE);
+        note.setPublished(true);
+        return note;
+    }
     
-        long seconds = mm / 1000; 
+    private String msToString(long ms) {
+    
+        long seconds = ms / 1000; 
         int minutes = (int)seconds / 60;
         int hours = (minutes / 60) + 1;
         int remainingMinutes = minutes % 60;
@@ -54,7 +61,7 @@ public class MarkerDownloadService {
     }
 
 
-    private String toXml(List<Marker> markers) {
+    private String toXml(List<Note> notes) {
             StringWriter stringWriter = new StringWriter();
     
             try (PrintWriter writer = new PrintWriter(stringWriter)) {
@@ -75,16 +82,17 @@ public class MarkerDownloadService {
                                             <gap name="Marker Track" offset="0s" duration="86400s" start="0s">
                     """);
     
-                for (Marker marker : markers) {
+                for (Note note : notes) {
                     // Convert milliseconds to FCPX rational time format
-                    String start = marker.timestamp() + "/1000s";
+                    long durationMs = Math.round(note.getNoteDuration());
+                    String start = note.getTimeStamp() + "/1000s";
                     
-                    String duration = marker.duration() + "/1000s";
+                    String duration = durationMs + "/1000s";
                     
                     
                     writer.print(String.format(
                         "                                            <marker start=\"%s\" duration=\"%s\" value=\"%s\" note=\"%s\"/>\n", 
-                        start, duration, marker.comment(), marker.color()
+                        start, duration, note.getComment(), note.getColor()
                     ));
                 }
     
@@ -106,7 +114,7 @@ public class MarkerDownloadService {
         }
 
 
-    private String toEdl(List<Marker> markers) {
+    private String toEdl(List<Note> notes) {
 
         StringWriter stringWriter = new StringWriter();
 
@@ -119,7 +127,7 @@ public class MarkerDownloadService {
                 
                 """);
 
-            for (int i = 0; i < markers.size(); i++) {
+            for (int i = 0; i < notes.size(); i++) {
 
                 String index = "";
                 int fakei = i + 1;
@@ -132,10 +140,12 @@ public class MarkerDownloadService {
                     index = "" + fakei;
                 }
 
-                String currentTimestamp = mmToString(markers.get(i).timestamp());
+                Note note = notes.get(i);
+                long durationMs = Math.round(note.getNoteDuration());
+                String currentTimestamp = msToString(note.getTimeStamp());
                 
-                writer.print(index + "  AX       V     C        00:00:00:00 00:00:00:01 " + currentTimestamp + ":00 " + mmToString(markers.get(i).timestamp() + markers.get(i).duration()) + ":01\n");
-                writer.print("* LOC: " + currentTimestamp + ":00 " + markers.get(i).color().toUpperCase() + " " + markers.get(i).comment() + "\n \n");
+                writer.print(index + "  AX       V     C        00:00:00:00 00:00:00:01 " + currentTimestamp + ":00 " + msToString(note.getTimeStamp() + durationMs) + ":01\n");
+                writer.print("* LOC: " + currentTimestamp + ":00 " + note.getColor().toUpperCase() + " " + note.getComment() + "\n \n");
             }
             
         } catch (Exception e) {

@@ -33,7 +33,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(c -> c
                 .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
                 // This is only for testing. Remove later
-                .requestMatchers(HttpMethod.GET, "/api/edlExport").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
                 .anyRequest().authenticated());
         http.httpBasic(Customizer.withDefaults());
         http.csrf(csrf -> csrf.disable());
