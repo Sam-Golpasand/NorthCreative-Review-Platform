@@ -53,3 +53,7 @@ CREATE TABLE IF NOT EXISTS notes (
     CONSTRAINT fk_notes_author_id FOREIGN KEY (author_id) REFERENCES users (id)
 );
 
+
+-- Issue #25: nullable completion and cleanup timestamps; safe for existing H2 tables.
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS completed_at TIMESTAMP;
+ALTER TABLE video ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP;

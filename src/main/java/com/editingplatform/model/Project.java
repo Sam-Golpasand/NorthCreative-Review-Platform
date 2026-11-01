@@ -2,6 +2,7 @@ package com.editingplatform.model;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -29,6 +30,12 @@ public class Project {
             inverseJoinColumns = @JoinColumn(name = "user_id")
             )
     private Set<User> users = new HashSet<>();
+
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
+    public LocalDateTime getCompletedAt() { return completedAt; }
+    public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
 
     public UUID getId() {
         return id;
