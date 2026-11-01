@@ -43,6 +43,7 @@ public class UserController {
         }
     }
 
+    //updates an existing users password
     @PutMapping("/password")
     public ResponseEntity<String> changePassword(@RequestBody User user, Authentication auth) {
         userService.changePassword(auth.getName(), user.getPassword());
