@@ -1,5 +1,6 @@
 package com.editingplatform.service;
 
+import com.editingplatform.model.Role;
 import com.editingplatform.model.User;
 import com.editingplatform.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,11 @@ public class UserServiceImpl implements UserService {
     }
 
     public User createUser(User user){
+
+        if (user.getPassword() == null || user.getPassword().isBlank())
+            throw new IllegalArgumentException("Password is required");
+        if (user.getRole() != Role.EDITOR && user.getRole() != Role.CUSTOMER)
+            throw new IllegalArgumentException("Role must be EDITOR or CUSTOMER");
         if (user.getEmail().length() < 4) {
             throw new IllegalArgumentException("Email is too short");
         }
