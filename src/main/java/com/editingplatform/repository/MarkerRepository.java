@@ -15,7 +15,7 @@ public class MarkerRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
     
-    public List<Marker> findMarkersByProjectAndVersion(UUID projectId, UUID versionId) {
+    public List<Marker> findMarkersByProjectAndVersion(UUID projectId, int versionId) {
         String sql = """
             SELECT n.time_stamp, n.note_duration, n.comment, n.color
             FROM notes n

@@ -25,7 +25,7 @@ public class MarkerDownloadController {
 @GetMapping("/projects/{projectId}/versions/{versionId}/markers/download")
     public byte[] getMarkers(@PathVariable UUID projectId, @PathVariable UUID versionId) {
         
-        byte[] edlFile = markerDownloadService.downloadNotes(UUID.randomUUID(), UUID.randomUUID());
+        byte[] edlFile = markerDownloadService.downloadNotes(UUID.randomUUID(), 4);
 
         return edlFile;
     }
@@ -33,7 +33,7 @@ public class MarkerDownloadController {
     @GetMapping("exportTest")
         public byte[] getMarkers() {
     
-            byte[] edlFile = markerDownloadService.downloadNotes(UUID.randomUUID(), UUID.randomUUID());
+            byte[] edlFile = markerDownloadService.downloadNotes(UUID.randomUUID(), 4);
 
             return edlFile;
         }

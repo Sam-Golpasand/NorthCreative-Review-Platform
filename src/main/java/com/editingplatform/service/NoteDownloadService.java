@@ -17,7 +17,7 @@ import com.editingplatform.model.Status;
 public class NoteDownloadService {
 
 
-    public byte[] downloadNotes(UUID projectId, UUID versionID) {
+    public byte[] downloadNotes(UUID projectId, int versionId) {
         // List<Note> notes = markerRepository.findMarkersByProjectAndVersion(projectId, versionID);
 
         // TODO remove this once notes are in database
