@@ -1,6 +1,5 @@
 package com.editingplatform.security;
 
-import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -34,15 +33,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(c -> c
-                .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/").permitAll()
-                // Role rules here, could be, depending on endpoints:
-                //.requestMatchers(HttpMethod.POST, "/api/projects").hasRole("EDITOR")
-                //.requestMatchers(HttpMethod.POST, "/api/projects/*/versions").hasRole("EDITOR")
-                //.requestMatchers(HttpMethod.POST, "/api/projects/*/notes").hasRole("CUSTOMER")
-                .requestMatchers(HttpMethod.GET, "/api/projects", "/api/projects/**").authenticated()
-                .anyRequest().denyAll());
+                .requestMatchers(HttpMethod.POST, "/api/user/create").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/user/delete/*").hasRole("ADMIN")
+                // This is only for testing. Remove later
+                .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
+                .requestMatchers(HttpMethod.GET,"/api/projects/**").authenticated()
+                .anyRequest().authenticated());
         http.httpBasic(Customizer.withDefaults());
         http.csrf(csrf -> csrf.disable());
         return http.build();
