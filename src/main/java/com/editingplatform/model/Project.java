@@ -47,8 +47,13 @@ public class Project {
         return users;
     }
 
-//    public void setUsers(Set<User> users) {
-//        this.users = users;
+    public void setUsers(Set<User> users) {
+        this.users = users;
+    }
+
+//    public void addUser(User user) {
+//        users.add(user);
+//        user.getProjects().add(this);
 //    }
 
     @Override
