@@ -29,8 +29,7 @@ public class User {
     @Column(name = "role", nullable = false)
     private Role role;
 
-    // if a bidirectional relationship becomes necessary, uncommented the next 2 lines, but remember to add a getter for it,
-    // also contact me(Magnus) before you do it, since this adds some ekstra complexity and upkeep, we can most likely avoid
+    // contact Magnus before uncommenting this
 //    @ManyToMany(mappedBy = "users")
 //    private Set<Project> projects = new HashSet<>();
 
@@ -61,6 +60,19 @@ public class User {
     public void setRole(Role role) {
         this.role = role;
     }
+//
+//    public Set<Project> getProjects() {
+//        return projects;
+//    }
+//
+//    public void setProjects(Set<Project> projects) {
+//        this.projects = projects;
+//    }
+//
+//    public void addProject(Project project) {
+//        projects.add(project);
+//        project.getUsers().add(this);
+//    }
 
     @Override
     public String toString() {

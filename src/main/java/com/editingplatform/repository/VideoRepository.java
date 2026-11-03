@@ -1,6 +1,10 @@
 package com.editingplatform.repository;
 
 import com.editingplatform.dtos.VersionSummaryDTO;
+import com.editingplatform.model.Video;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -9,56 +13,22 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public class VideoRepository {
+public interface VideoRepository extends JpaRepository<Video, UUID> {
 
-    private final JdbcTemplate jdbcTemplate;
+    @Query("""
+        SELECT new com.editingplatform.dtos.VersionSummaryDTO(v.id, v.versionNo, v.uploader.id, v.createdAt)
+        FROM Video v
+        WHERE v.project.id = :projectId
+        ORDER BY v.versionNo DESC
+        """)
+    List<VersionSummaryDTO> getVersionsForProject(@Param("projectId") UUID projectId);
 
-    public VideoRepository(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
+    @Query("""
+        SELECT new com.editingplatform.dtos.VersionSummaryDTO(v.id, v.versionNo, v.uploader.id, v.createdAt)
+        FROM Video v
+        WHERE v.project.id = :projectId AND v.versionNo = :versionNo
+        """)
+    Optional<VersionSummaryDTO> getVersion(@Param("projectId") UUID projectId,
+                                           @Param("versionNo") int versionNo);
 
-    public List<VersionSummaryDTO> getVersionsForProject(UUID projectId) {
-        String sql = """
-            SELECT id, version_no, uploader_id, created_at
-            FROM video
-            WHERE project_id = ?
-            ORDER BY version_no DESC
-            """;
-
-        return jdbcTemplate.query(
-                sql,
-                (rs, rowNum) -> new VersionSummaryDTO(
-                        rs.getObject("id", UUID.class),
-                        rs.getInt("version_no"),
-                        rs.getObject("uploader_id", UUID.class),
-                        rs.getTimestamp("created_at").toLocalDateTime()
-                ),
-                projectId
-        );
-    }
-
-    public Optional<VersionSummaryDTO> getVersion(
-            UUID projectId, int versionNo) {
-
-        String sql = """
-            SELECT id, version_no, uploader_id, created_at
-            FROM video
-            WHERE project_id = ?
-              AND version_no = ?
-            """;
-
-        List<VersionSummaryDTO> results = jdbcTemplate.query(
-                sql,
-                (rs, rowNum) -> new VersionSummaryDTO(
-                        rs.getObject("id", UUID.class),
-                        rs.getInt("version_no"),
-                        rs.getObject("uploader_id", UUID.class),
-                        rs.getTimestamp("created_at").toLocalDateTime()
-                ),
-                projectId,
-                versionNo
-        );
-
-        return results.stream().findFirst();
-    }
 }
