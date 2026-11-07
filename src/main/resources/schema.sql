@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS projects (
     id UUID NOT NULL,
     title VARCHAR(255) NOT NULL,
     created_by UUID NOT NULL,
-    completed_at TIMESTAMP;
+    completed_at TIMESTAMP,
     PRIMARY KEY (id),
     CONSTRAINT fk_projects_created_by FOREIGN KEY (created_by) REFERENCES users (id)
 );
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS video (
     uploader_id UUID NOT NULL,
     file_path VARCHAR(255) NOT NULL,
     created_at TIMESTAMP NOT NULL,
-    deleted_at TIMESTAMP;
+    deleted_at TIMESTAMP,
     PRIMARY KEY (id),
     CONSTRAINT fk_video_project_id FOREIGN KEY (project_id) REFERENCES projects (id),
     CONSTRAINT fk_video_uploader_id FOREIGN KEY (uploader_id) REFERENCES users (id),
