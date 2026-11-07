@@ -23,8 +23,8 @@ public class VideoCleanupService {
 
     @Autowired
     public VideoCleanupService(VideoCleanupRepository repository,
-                               @Value("${video.storage.root:./data/uploads}") String storageRoot,
-                               @Value("${video.cleanup.retention-days:30}") int retentionDays) {
+                               @Value("${video.storage.root}") String storageRoot,
+                               @Value("${video.cleanup.retention-days}") int retentionDays) {
         this(repository, Path.of(storageRoot), retentionDays, Clock.systemDefaultZone());
     }
 
