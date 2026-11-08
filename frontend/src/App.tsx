@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import VideoNotes from './Components/VideoNotes';
 
 function App() {
@@ -12,28 +13,27 @@ export default App;
 import axios from 'axios'
 import { useEffect, useState } from 'react';
 
+=======
+import { BrowserRouter, Routes, Route} from "react-router-dom";
+import LoginPage from "./pages/LoginPage";
+import Home from "./pages/Home";
+import MainLayout from "./layouts/MainLayout";
+import Export from "./pages/ExportTest";
+>>>>>>> 654f582cf3cb69d65373ea3b7ffaf82ee09f9dc7
 
 function App() {
-
-  const [message, setMessage] = useState<string>();
-
-  useEffect(() => { 
-    axios.get("/api/").then(response => {
-      
-      if (response.data) {
-        setMessage(response.data);
-      } else {
-        throw new Error("Couldn't connect to Springboot backend")
-      }
-    }).catch(e => {
-      console.error("There was an error: ", e);
-    })
-  }, [])
-  
   return (
-    <>
-      {message ? < h1 >{message}</h1 > : <h1> no connection 👉👈</h1>}
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<MainLayout />}>
+          
+          <Route path="/" element={<Home />} />
+          <Route path="/export-test" element={<Export />} />
+        </Route>
+        
+        <Route path="/login" element={<LoginPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 

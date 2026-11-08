@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .notes-list {
     display: flex;
     flex-direction: column;
@@ -10,4 +11,10 @@
     padding: 24px;
     font-size: 18px;
     text-align: left;
+=======
+@import "tailwindcss";
+
+body {
+  margin: 0;
+>>>>>>> 654f582cf3cb69d65373ea3b7ffaf82ee09f9dc7
 }
