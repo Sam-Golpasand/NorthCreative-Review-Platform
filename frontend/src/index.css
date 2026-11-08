@@ -1,20 +1,19 @@
-<<<<<<< HEAD
-.notes-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.note-button {
-    width: 100%;
-    padding: 24px;
-    font-size: 18px;
-    text-align: left;
-=======
 @import "tailwindcss";
 
 body {
   margin: 0;
->>>>>>> 654f582cf3cb69d65373ea3b7ffaf82ee09f9dc7
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.note-button {
+  width: 100%;
+  padding: 24px;
+  font-size: 18px;
+  text-align: left;
 }
