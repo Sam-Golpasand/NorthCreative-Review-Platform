@@ -39,6 +39,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/user/delete/*").hasRole("ADMIN")
                 // This is only for testing. Remove later
                 .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/projects/*/videos").permitAll()
+
                 .requestMatchers(HttpMethod.GET,"/api/projects/**").authenticated()
                 .anyRequest().authenticated());
         http.httpBasic(Customizer.withDefaults());

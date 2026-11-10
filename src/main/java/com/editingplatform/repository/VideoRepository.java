@@ -5,7 +5,6 @@ import com.editingplatform.model.Video;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -30,5 +29,6 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
         """)
     Optional<VersionSummaryDTO> getVersion(@Param("projectId") UUID projectId,
                                            @Param("versionNo") int versionNo);
+
 
 }
