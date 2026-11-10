@@ -2,6 +2,7 @@ package com.editingplatform.controller;
 
 import com.editingplatform.dtos.InviteDTO;
 import com.editingplatform.model.Invite;
+import com.editingplatform.security.CurrentUser;
 import com.editingplatform.service.InviteService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +14,12 @@ import java.util.UUID;
 @CrossOrigin(origins = "http://localhost:5173")
 public class InviteController {
 
-    private InviteService inviteService;
+    private final InviteService inviteService;
+    private final CurrentUser currentUser;
 
-    public InviteController(InviteService inviteService) {
+    public InviteController(InviteService inviteService, CurrentUser currentUser) {
         this.inviteService = inviteService;
+        this.currentUser = currentUser;
     }
 
     //creates a new invite link. the JSON sent over should include id of associated project,
@@ -33,7 +36,7 @@ public class InviteController {
     }
 
     // deletes an invite by its id. so the invite link will no longer work
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}/delete")
     public ResponseEntity<String> deleteInvite(@PathVariable("id") UUID id) {
         try {
             inviteService.deleteInvite(id);
@@ -43,19 +46,8 @@ public class InviteController {
         }
     }
 
-    // to update the link invite send the whole updated object with the updated uses field
-    @PutMapping("/update/uses")
-    public ResponseEntity<String> updateUses(@RequestBody Invite invite) {
-        try {
-            inviteService.updateUses(invite);
-            return ResponseEntity.ok("Invite link successfully updated");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
     // get information about an invite from its id.
-    @GetMapping("/get/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<?> getInvite(@PathVariable("id") UUID id) {
         try {
             InviteDTO inviteDto = inviteService.getInviteById(id);
@@ -70,7 +62,7 @@ public class InviteController {
 
     // return true if the invite link still has usages left, otherwise false. it does not update usages,
     // use
-    @GetMapping("/get/isVaild/{id}")
+    @GetMapping("/{id}/isValid")
     public ResponseEntity<?> getIsValid(@PathVariable("id") UUID id) {
         try {
             Boolean isValid = inviteService.getIsInviteValid(id);
@@ -80,17 +72,11 @@ public class InviteController {
         }
     }
 
-    // adds usage to an invite link. include deleteIfMax parameter, if it is set to true
-    // the invite link will be deleted from the db if it has reached the max number of usages. if it
-    // is set to false it wont delete it from the db (maybe it should always delete, discuss next scrum meeting).
-    // it will return true if usages was successfully updated, otherwise it will return false
-    @GetMapping("/get/updateUsage/{id}")
-    public ResponseEntity<?> updateUsage(@PathVariable("id") UUID id, @RequestParam("deleteIfMax") Boolean shouldDelete) {
-        try {
-            Boolean completed = inviteService.updateInviteUsage(id, shouldDelete);
-            return ResponseEntity.ok(completed);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    // adds user to project and increase invite usage.
+    // Throws ResponseStatusException if user or invite doesn't exist or if max uses is reached.
+    @PostMapping("/{id}/accept")
+    public ResponseEntity<String> acceptInvite(@PathVariable("id") UUID id) {
+        inviteService.acceptInvite(id, currentUser.id());
+        return ResponseEntity.ok("Joined project");
     }
 }

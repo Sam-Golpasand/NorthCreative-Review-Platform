@@ -17,5 +17,4 @@ public interface ProjectService {
             UUID projectId, int versionNo, UUID userId);
 
     VersionSummaryDTO getLatestVersion(UUID projectId, UUID userId);
-
 }

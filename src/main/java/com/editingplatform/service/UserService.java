@@ -8,4 +8,5 @@ public interface UserService {
     User createUser(User user);
     void deleteUser(UUID id);
     void changePassword(String email, String newPassword);
+
 }

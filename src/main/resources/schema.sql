@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS notes (
     CONSTRAINT fk_notes_author_id FOREIGN KEY (author_id) REFERENCES users (id)
 );
 
-CREATE TABLE IF NOT EXIST invite_links (
+CREATE TABLE IF NOT EXISTS invite_links (
     id UUID NOT NULL,
     project_id UUID NOT NULL,
     max_uses int NOT NULL,

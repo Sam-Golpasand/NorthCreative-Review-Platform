@@ -2,8 +2,14 @@ package com.editingplatform.service;
 
 import com.editingplatform.dtos.InviteDTO;
 import com.editingplatform.model.Invite;
+import com.editingplatform.model.Project;
+import com.editingplatform.model.User;
 import com.editingplatform.repository.InviteRepository;
+import com.editingplatform.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -11,10 +17,12 @@ import java.util.UUID;
 @Service
 public class InviteServiceImpl implements InviteService{
 
-    private InviteRepository inviteRepository;
+    private final InviteRepository inviteRepository;
+    private final UserRepository userRepository;
 
-    public InviteServiceImpl(InviteRepository inviteRepository) {
+    public InviteServiceImpl(InviteRepository inviteRepository, UserRepository userRepository) {
         this.inviteRepository = inviteRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -56,19 +64,22 @@ public class InviteServiceImpl implements InviteService{
     }
 
     @Override
-    public Boolean updateInviteUsage(UUID id, Boolean shouldDelete) {
-        Optional<Invite> inviteEntityOptional = inviteRepository.findById(id);
-        if (inviteEntityOptional.isEmpty()) {
-            return false;
+    @Transactional
+    public void acceptInvite(UUID inviteId, UUID userId) {
+        Invite invite = inviteRepository.findById(inviteId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invite not found"));
+
+        if (invite.getCurrentUses() >= invite.getMaxUses()) {
+            throw new ResponseStatusException(HttpStatus.GONE, "Invite has no uses left");
         }
-        Invite inviteEntity = inviteEntityOptional.orElseThrow();
-        inviteEntity.setCurrentUses(inviteEntity.getCurrentUses() + 1);
-        inviteRepository.save(inviteEntity);
-        if (shouldDelete) {
-            if (inviteEntity.getCurrentUses() >= inviteEntity.getMaxUses()) {
-                deleteInvite(id);
-            }
+
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        Project project = invite.getProject();
+        project.getUsers().add(user);
+
+        invite.setCurrentUses(invite.getCurrentUses() + 1);
+        if (invite.getCurrentUses() >= invite.getMaxUses()) {
+            inviteRepository.delete(invite);
         }
-        return true;
     }
 }

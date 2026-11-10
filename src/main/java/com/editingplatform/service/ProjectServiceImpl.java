@@ -3,7 +3,10 @@ package com.editingplatform.service;
 import com.editingplatform.dtos.ProjectDetailsDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.dtos.VersionSummaryDTO;
+import com.editingplatform.model.Project;
+import com.editingplatform.model.User;
 import com.editingplatform.repository.ProjectRepository;
+import com.editingplatform.repository.UserRepository;
 import com.editingplatform.repository.VideoRepository;
 
 import org.springframework.http.HttpStatus;
@@ -11,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -18,12 +22,15 @@ public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
     private final VideoRepository videoRepository;
+    private final UserRepository userRepository;
 
     public ProjectServiceImpl(
             ProjectRepository projectRepository,
-            VideoRepository videoRepository) {
+            VideoRepository videoRepository,
+            UserRepository userRepository) {
         this.projectRepository = projectRepository;
         this.videoRepository = videoRepository;
+        this.userRepository = userRepository;
     }
 
     @Override

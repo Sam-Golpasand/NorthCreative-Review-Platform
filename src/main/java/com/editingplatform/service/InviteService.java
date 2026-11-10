@@ -11,5 +11,5 @@ public interface InviteService {
     Invite updateUses(Invite invite);
     InviteDTO getInviteById(UUID id);
     Boolean getIsInviteValid(UUID id);
-    Boolean updateInviteUsage(UUID id, Boolean shouldDelete);
+    void acceptInvite(UUID inviteId, UUID userId);
 }
