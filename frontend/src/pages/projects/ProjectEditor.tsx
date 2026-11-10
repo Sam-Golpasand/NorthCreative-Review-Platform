@@ -1,4 +1,4 @@
-import { ArrowLeft, Upload, UserPlus } from "lucide-react"
+import { ArrowLeft, Download, Upload, UserPlus } from "lucide-react"
 import { useRef, useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -94,6 +94,17 @@ export default function ProjectEditor() {
               </p>
               </div>
 
+              {/* Export video */}
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#191919] px-5 py-3 text-sm font-semibold text-[#F3DDAA] transition-colors hover:bg-[#303030]"
+                >
+                  <Download className="size-4" />
+                  Export video
+                </button>
+              </div>
+              
           </section>
 
           {/* Right column */}
