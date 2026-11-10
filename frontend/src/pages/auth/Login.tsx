@@ -10,7 +10,7 @@ import {
 } from "../../components/ui/card"
 
 const inputClasses =
-  "h-9 w-full rounded-lg border border-[#dedede] bg-white px-3 text-sm text-[#191919] outline-none transition-colors placeholder:text-[#929292] focus-visible:border-[#725A2B] focus-visible:ring-3 focus-visible:ring-[#F3DDAA]/40"
+  "h-9 w-full rounded-lg border border-brand-line bg-white px-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus-visible:border-brand-link focus-visible:ring-3 focus-visible:ring-brand-accent/40"
 
   export default function Login() {
   return (
@@ -66,13 +66,13 @@ const inputClasses =
             </label>
             <Link
               to="/auth/forgot-password"
-              className="text-[#725A2B] hover:underline"
+              className="text-brand-link hover:underline"
             >
               Forgot password?
             </Link>
           </div>
 
-          <Button className="mt-2 w-full bg-[#191919] text-[#F3DDAA] hover:bg-[#303030]">
+          <Button className="mt-2 w-full bg-brand text-brand-accent hover:bg-brand-hover">
             Sign in
           </Button>
         </form>
@@ -83,7 +83,7 @@ const inputClasses =
           Don&apos;t have an account?{" "}
           <Link
             to="/auth/signup"
-            className="text-[#725A2B] hover:underline"
+            className="text-brand-link hover:underline"
           >
             Sign up
           </Link>

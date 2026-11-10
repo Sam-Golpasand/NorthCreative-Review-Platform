@@ -3,13 +3,13 @@ import { Link } from "react-router-dom"
 
 export default function ProjectCustomer() {
   return (
-    <main className="min-w-0 flex-1 bg-[#F7F8FA] px-5 py-8 md:px-8">
+    <main className="min-w-0 flex-1 bg-brand-canvas px-5 py-8 md:px-8">
       <div className="mx-auto max-w-7xl">
 
         {/* Back to projects */}
         <Link
           to="/projects"
-          className="mb-6 inline-flex items-center gap-2 text-sm text-[#725A2B] hover:underline"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-brand-link hover:underline"
         >
           <ArrowLeft className="size-4" />
           Back to projects
@@ -18,16 +18,16 @@ export default function ProjectCustomer() {
         {/* Project header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-[#191919]">
+            <h1 className="text-3xl font-bold text-brand">
               How AI is fucking ass
             </h1>
 
-            <p className="mt-1 text-sm text-[#777777]">
+            <p className="mt-1 text-sm text-brand-muted">
               Main brand video · Version 2 · Customer review
             </p>
           </div>
 
-          <span className="rounded-lg bg-[#191919] px-5 py-3 text-sm font-semibold text-[#F3DDAA]">
+          <span className="rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-brand-accent">
             ✓ Share feedback
           </span>
         </div>
@@ -38,19 +38,19 @@ export default function ProjectCustomer() {
         <section className="min-w-0 space-y-4">
 
             {/* Video placeholder */}
-            <div className="relative aspect-video overflow-hidden rounded-xl bg-gradient-to-br from-[#C2B8AC] to-[#65738A]">
+            <div className="relative aspect-video overflow-hidden rounded-xl bg-linear-to-br from-brand-thumb-a to-brand-thumb-b">
 
             {/* Play icon */}
             <div className="absolute inset-0 flex items-center justify-center">
-                <div className="flex size-16 items-center justify-center rounded-full bg-[#F3DDAA] shadow-lg">
-                <span className="ml-1 text-2xl text-[#191919]">▶</span>
+                <div className="flex size-16 items-center justify-center rounded-full bg-brand-accent shadow-lg">
+                <span className="ml-1 text-2xl text-brand">▶</span>
                 </div>
             </div>
 
             {/* Fake video controls */}
-            <div className="absolute bottom-0 w-full bg-[#191919] p-4">
+            <div className="absolute bottom-0 w-full bg-brand p-4">
                 <div className="h-1 w-full rounded-full bg-white/30">
-                <div className="h-full w-1/3 rounded-full bg-[#F3DDAA]" />
+                <div className="h-full w-1/3 rounded-full bg-brand-accent" />
                 </div>
 
                 <p className="mt-3 text-xs text-white">
@@ -62,11 +62,11 @@ export default function ProjectCustomer() {
 
             {/* About video */}
             <div className="rounded-xl border bg-white p-5">
-            <h2 className="text-sm font-semibold text-[#191919]">
+            <h2 className="text-sm font-semibold text-brand">
                 About this video
             </h2>
 
-            <p className="mt-2 text-sm text-[#777777]">
+            <p className="mt-2 text-sm text-brand-muted">
                 Main brand film · 03:45 · Version 2
             </p>
             </div>
@@ -74,15 +74,15 @@ export default function ProjectCustomer() {
         </section>
 
         {/* Right column */}
-        <aside className="flex min-h-[400px] flex-col overflow-hidden rounded-xl border bg-white">
+        <aside className="flex min-h-100 flex-col overflow-hidden rounded-xl border bg-white">
 
             {/* Header */}
             <div className="border-b p-5">
-                <h2 className="text-sm font-semibold text-[#191919]">
+                <h2 className="text-sm font-semibold text-brand">
                     Review comments
                 </h2>
 
-                <p className="mt-1 text-xs text-[#777777]">
+                <p className="mt-1 text-xs text-brand-muted">
                     Comments will appear here.
                 </p>
             </div>
@@ -94,7 +94,7 @@ export default function ProjectCustomer() {
             <div className="border-t p-4">
                 <label
                 htmlFor="customer-comment"
-                className="mb-2 block text-xs font-semibold text-[#191919]"
+                className="mb-2 block text-xs font-semibold text-brand"
                 >
                     Add comment at 01:15
                 </label>
@@ -103,12 +103,12 @@ export default function ProjectCustomer() {
                     id="customer-comment"
                     rows={3}
                     placeholder="What should the editor know?"
-                    className="w-full resize-none rounded-lg border border-[#E5E5E5] p-3 text-sm text-[#191919] outline-none placeholder:text-[#929292] focus:border-[#725A2B]"
+                    className="w-full resize-none rounded-lg border border-brand-line p-3 text-sm text-brand outline-none placeholder:text-brand-muted focus:border-brand-link"
                 />
 
                 <button
                     type="button"
-                    className="mt-3 w-full rounded-lg bg-[#191919] px-4 py-3 text-sm font-semibold text-[#F3DDAA] transition-colors hover:bg-[#303030]"
+                    className="mt-3 w-full rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-brand-accent transition-colors hover:bg-brand-hover"
                     >
                     + Add timestamp comment
                 </button>

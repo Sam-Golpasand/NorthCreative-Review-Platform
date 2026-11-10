@@ -27,18 +27,18 @@ export default function ProjectsLayout() {
   return (
     <SidebarProvider
       className="
-        [--sidebar:#191919]
+        [--sidebar:var(--brand)]
         [--sidebar-foreground:#FFFFFF]
-        [--sidebar-accent:#38342D]
-        [--sidebar-accent-foreground:#F3DDAA]
-        [--sidebar-border:#383838]
+        [--sidebar-accent:var(--brand-hover)]
+        [--sidebar-accent-foreground:var(--brand-accent)]
+        [--sidebar-border:rgb(255_255_255/0.12)]
       "
     >
       <Sidebar collapsible="offcanvas">
         <SidebarHeader className="px-5 py-6">
             {/* Logo */}
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-[#F3DDAA] font-bold text-[#191919]">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-brand-accent font-bold text-brand">
               NCE
             </div>
             <div className="text-xs font-semibold leading-tight text-white">
@@ -70,7 +70,7 @@ export default function ProjectsLayout() {
             {/* Sign out */}
             <Link
               to="/auth/login"
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[#CCCCCC] transition-colors hover:bg-[#38342D] hover:text-[#F3DDAA]"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/70 transition-colors hover:bg-brand-hover hover:text-brand-accent"
             >
               <LogOut className="size-4" />
               <span>Sign out</span>
@@ -78,18 +78,18 @@ export default function ProjectsLayout() {
 
           {/* User profile */}
           <div className="border-t border-white/10 pt-4">
-            <p className="mb-3 text-[10px] uppercase tracking-wider text-[#A0A0A0]">
+            <p className="mb-3 text-[10px] uppercase tracking-wider text-white/50">
               Signed in as
             </p>
             <div className="flex items-center gap-3">
-              <div className="flex size-9 items-center justify-center rounded-full bg-[#F3DDAA] text-xs font-semibold text-[#191919]">
+              <div className="flex size-9 items-center justify-center rounded-full bg-brand-accent text-xs font-semibold text-brand">
                 UN
               </div>
               <div>
                 <p className="text-sm font-medium text-white">
                   User Name
                 </p>
-                <p className="text-xs text-[#A0A0A0]">
+                <p className="text-xs text-white/50">
                   Role
                 </p>
               </div>

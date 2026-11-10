@@ -10,7 +10,7 @@ import {
 } from "../../components/ui/card"
 
 const inputClasses =
-  "h-9 w-full rounded-lg border border-[#dedede] bg-white px-3 text-sm text-[#191919] outline-none transition-colors placeholder:text-[#929292] focus-visible:border-[#725A2B] focus-visible:ring-3 focus-visible:ring-[#F3DDAA]/40"
+  "h-9 w-full rounded-lg border border-brand-line bg-white px-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus-visible:border-brand-link focus-visible:ring-3 focus-visible:ring-brand-accent/40"
 
 export default function ForgotPassword() {
   return (
@@ -53,7 +53,7 @@ export default function ForgotPassword() {
           Remember your password?{" "}
           <Link
             to="/auth/login"
-            className="text-[#725A2B] hover:underline"
+            className="text-brand-link hover:underline"
           >
             Sign in
           </Link>
