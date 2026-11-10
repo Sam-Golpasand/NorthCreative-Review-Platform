@@ -1,7 +1,6 @@
 import { ArrowRight, Play } from "lucide-react"
-
-import { Card } from "./ui/card"
 import { Separator } from "./ui/separator"
+import { Card } from "./ui/card"
 
 export function ProjectCard() {
   return (
@@ -17,11 +16,12 @@ export function ProjectCard() {
           />
           */}
 
+          {/* Play button */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-white shadow-md">
-              <Play className="size-6 fill-violet-600 text-violet-600" />
-            </span>
-          </div>
+            <div className="flex size-14 items-center justify-center rounded-full bg-[#F3DDAA] text-[#FFFFFF] shadow-lg">
+                <Play className="ml-1 size-6 fill-current" />
+              </div>
+            </div>
         </div>
       </div>
 
@@ -39,8 +39,8 @@ export function ProjectCard() {
       <div className="flex items-center justify-end px-4 pb-4">
         <a
           href="#"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-violet-600 transition-colors hover:text-violet-700"
-        >
+          className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-[#725A2B] hover:text-[#191919]"    
+          >
           Open project
           <ArrowRight className="size-4" />
         </a>

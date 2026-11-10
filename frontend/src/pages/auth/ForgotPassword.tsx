@@ -1,3 +1,4 @@
+import { Button } from "../../components/ui/button"
 import { Link } from "react-router-dom"
 import {
   Card,
@@ -7,10 +8,9 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card"
-import { Button } from "../../components/ui/button"
 
 const inputClasses =
-  "h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+  "h-9 w-full rounded-lg border border-[#dedede] bg-white px-3 text-sm text-[#191919] outline-none transition-colors placeholder:text-[#929292] focus-visible:border-[#725A2B] focus-visible:ring-3 focus-visible:ring-[#F3DDAA]/40"
 
 export default function ForgotPassword() {
   return (
@@ -53,7 +53,7 @@ export default function ForgotPassword() {
           Remember your password?{" "}
           <Link
             to="/auth/login"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="text-[#725A2B] hover:underline"
           >
             Sign in
           </Link>

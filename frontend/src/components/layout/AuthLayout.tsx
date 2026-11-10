@@ -1,33 +1,77 @@
 import { Outlet } from "react-router-dom"
-import { PencilRuler } from "lucide-react"
+import { Play } from "lucide-react"
 
 export default function AuthLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
-      {/* Left: 20% visual panel (replace the overlay div with a picture later) */}
-      <aside className="relative hidden overflow-hidden bg-primary lg:flex lg:w-3/6 lg:flex-col lg:justify-between lg:p-6">
+    <div className="min-h-screen bg-white lg:grid lg:grid-cols-[48%_52%]">
+      {/* Left side */}
+      <aside className="relative hidden min-h-screen flex-col overflow-hidden bg-[#191919] px-10 py-9 text-white lg:flex xl:px-16 xl:py-12">
         <div
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,var(--color-primary-foreground)/15,transparent_45%),radial-gradient(circle_at_80%_80%,var(--color-primary-foreground)/10,transparent_50%)]"
         />
 
-        <div className="relative flex items-center gap-2 text-primary-foreground">
-          <PencilRuler className="size-5" />
-          <span className="text-sm font-medium">Editing Platform</span>
+        {/* Logo */}
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-[#F3DDAA] text-lg font-bold">
+            NCE
+          </div>
+
+          <span className="text-sm leading-tight font-semibold">
+            North Creative
+            <br />
+            People
+          </span>
         </div>
 
-        <div className="relative space-y-2 text-primary-foreground">
-          <p className="text-lg leading-snug font-medium">
-            Write, mark and publish your notes.
+        {/* Text */}
+        <div className="relative z-10 my-auto w-full max-w-[500px] py-20">
+          <p className="mb-4 text-[11px] font-semibold tracking-[0.15em] text-[#F3DDAA] uppercase">
+            A clearer creative workflow
           </p>
-          <p className="text-xs opacity-70">
-            One workspace for every edit you make.
+
+          <h1 className="max-w-[480px] text-4xl leading-[1.12] font-bold tracking-tight xl:text-5xl">
+            A Great video starts
+            <br />
+            with better feedback.
+          </h1>
+
+          <p className="mt-5 max-w-[405px] text-base leading-relaxed text-[#F3DDAA]">
+            One place to share edits, collect timestamped comments,
+            and keep every project moving.
           </p>
+
+          {/* Video preview border */}
+          <div
+            aria-hidden="true"
+            className="relative mt-12 w-full max-w-[465px] overflow-hidden rounded-[18px] border-8 border-[#F3DDAA] bg-[#F3DDAA] shadow-2xl"
+          >
+            {/* Video preview */}
+            <div className="relative aspect-[1.9/1] overflow-hidden rounded-md bg-[#FFFFFF]">
+
+              {/* Dark curved shape */}
+              <div className="absolute -bottom-[61%] -left-[32%] h-[94%] w-[160%] rounded-[50%] bg-[#191919]" />
+
+              {/* Play button */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="flex size-14 items-center justify-center rounded-full bg-[#F3DDAA] text-[#FFFFFF] shadow-lg">
+                  <Play className="ml-1 size-6 fill-current" />
+                </div>
+              </div>
+
+            </div>
+
+            {/* Progress bar */}
+            <div className="mt-3 h-1.5 w-[88%] overflow-hidden rounded-full bg-[#FFFFFF]">
+              <div className="h-full w-[38%] rounded-full bg-[#191919]" />
+            </div>
+            <div className="h-2" />
+          </div> 
         </div>
       </aside>
 
-      {/* Right: 80% form area */}
-      <main className="flex flex-1 items-center justify-center p-6 lg:w-3/6">
+      {/* Right side*/}
+      <main className="flex min-h-screen items-center justify-center bg-white px-6 py-10 sm:px-10 lg:px-12 xl:px-16">
         <Outlet />
       </main>
     </div>
