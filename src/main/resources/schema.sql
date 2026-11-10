@@ -54,3 +54,13 @@ CREATE TABLE IF NOT EXISTS notes (
     CONSTRAINT fk_notes_video_version_id FOREIGN KEY (video_id) REFERENCES video (id),
     CONSTRAINT fk_notes_author_id FOREIGN KEY (author_id) REFERENCES users (id)
 );
+
+CREATE TABLE IF NOT EXIST invite_links (
+    id UUID NOT NULL,
+    project_id UUID NOT NULL,
+    max_uses int NOT NULL,
+    current_uses int NOT NULL,
+    PRIMARY KEY(id),
+    CONSTRAINT fk_invite_links_project_id FOREIGN KEY (project_id) REFERENCES project (id)
+
+);

@@ -25,10 +25,9 @@ public class UserController {
     @PostMapping("/create")
     public ResponseEntity<String> createUser(@RequestBody User user) {
         try {
-
             userService.createUser(user);
             return ResponseEntity.ok("User created successfully");
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
@@ -38,7 +37,7 @@ public class UserController {
         try {
             userService.deleteUser(id);
             return ResponseEntity.ok("User successfully deleted");
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
@@ -46,8 +45,12 @@ public class UserController {
     //updates an existing users password
     @PutMapping("/password")
     public ResponseEntity<String> changePassword(@RequestBody User user, Authentication auth) {
-        userService.changePassword(auth.getName(), user.getPassword());
-        return ResponseEntity.ok("Password changed");
+        try {
+            userService.changePassword(auth.getName(), user.getPassword());
+            return ResponseEntity.ok("Password changed");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
 
