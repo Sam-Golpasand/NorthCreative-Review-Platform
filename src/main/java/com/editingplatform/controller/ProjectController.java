@@ -34,7 +34,6 @@ public class ProjectController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(projectService.createProject(request.title(), currentUser.id()));
-        ;
     }
 
     // For the overview of all the user's projects
