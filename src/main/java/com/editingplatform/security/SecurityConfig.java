@@ -35,6 +35,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(c -> c
                 .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
+                .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/user/create").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/user/delete/*").hasRole("ADMIN")
                 // This is only for testing. Remove later
@@ -44,6 +45,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET,"/api/projects/**").authenticated()
                 .anyRequest().authenticated());
         http.httpBasic(Customizer.withDefaults());
+        // for h2 tests only
+        http.headers(h -> h.frameOptions(f -> f.sameOrigin()));
         http.csrf(csrf -> csrf.disable());
         return http.build();
     }

@@ -3,6 +3,7 @@ package com.editingplatform.service;
 import com.editingplatform.dtos.ProjectDetailsDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.dtos.VersionSummaryDTO;
+import jakarta.transaction.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,5 +18,7 @@ public interface ProjectService {
             UUID projectId, int versionNo, UUID userId);
 
     VersionSummaryDTO getLatestVersion(UUID projectId, UUID userId);
+
+    ProjectSummaryDTO createProject(String title, UUID userId);
 
 }
