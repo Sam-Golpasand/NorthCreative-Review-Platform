@@ -2,6 +2,7 @@ package com.editingplatform.model;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -30,6 +31,12 @@ public class Project {
             )
     private Set<User> users = new HashSet<>();
 
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
+    public LocalDateTime getCompletedAt() { return completedAt; }
+    public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
+
     public UUID getId() {
         return id;
     }
@@ -47,8 +54,13 @@ public class Project {
         return users;
     }
 
-//    public void setUsers(Set<User> users) {
-//        this.users = users;
+    public void setUsers(Set<User> users) {
+        this.users = users;
+    }
+
+//    public void addUser(User user) {
+//        users.add(user);
+//        user.getProjects().add(this);
 //    }
 
     @Override

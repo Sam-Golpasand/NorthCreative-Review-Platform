@@ -1,5 +1,6 @@
 package com.editingplatform.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -28,14 +29,17 @@ public class SecurityConfig {
         return manager;
     }
 
+
+    // Alle permissions skal hardcodes her
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(c -> c
+                .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/user/create").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/user/delete/*").hasRole("ADMIN")
                 // This is only for testing. Remove later
                 .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
-                .requestMatchers(HttpMethod.GET, "/**").permitAll() // While testing frontend.
+                .requestMatchers(HttpMethod.GET,"/api/projects/**").authenticated()
                 .anyRequest().authenticated());
         http.httpBasic(Customizer.withDefaults());
         http.csrf(csrf -> csrf.disable());
