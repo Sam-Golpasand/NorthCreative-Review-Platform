@@ -23,27 +23,18 @@ public class InviteController {
     }
 
     //creates a new invite link. the JSON sent over should include id of associated project,
-    // its max number of allowed usages, and 0 for current usages
+    // its max number of allowed usages
     @PostMapping("/create")
-    public ResponseEntity<String> createInvite(@RequestBody Invite invite) {
-        try {
-            inviteService.createInvite(invite);
-            return ResponseEntity.ok("Invite link created successfully");
-        }
-        catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<UUID> createInvite(@RequestBody InviteDTO invite) {
+        Invite response = inviteService.createInvite(invite, currentUser.id());
+        return ResponseEntity.ok(response.getId());
     }
 
     // deletes an invite by its id. so the invite link will no longer work
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<String> deleteInvite(@PathVariable("id") UUID id) {
-        try {
-            inviteService.deleteInvite(id);
-            return ResponseEntity.ok("Invite link successfully deleted");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        inviteService.deleteInvite(id, currentUser.id());
+        return ResponseEntity.ok("Invite link successfully deleted");
     }
 
     // get information about an invite from its id.

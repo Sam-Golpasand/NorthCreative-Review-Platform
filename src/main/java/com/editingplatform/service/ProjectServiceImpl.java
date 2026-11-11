@@ -22,15 +22,12 @@ public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
     private final VideoRepository videoRepository;
-    private final UserRepository userRepository;
 
     public ProjectServiceImpl(
             ProjectRepository projectRepository,
-            VideoRepository videoRepository,
-            UserRepository userRepository) {
+            VideoRepository videoRepository) {
         this.projectRepository = projectRepository;
         this.videoRepository = videoRepository;
-        this.userRepository = userRepository;
     }
 
     @Override
