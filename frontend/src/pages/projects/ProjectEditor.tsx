@@ -1,11 +1,30 @@
 import { ArrowLeft, Download, Upload, UserPlus } from "lucide-react"
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { Link } from "react-router-dom"
 
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+
 export default function ProjectEditor() {
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
+  function handleUpload() {
+    if (!selectedFile) return
+
+    // TODO: send selectedFile to the API, then refresh the project versions.
+    setSelectedFile(null)
+    setUploadOpen(false)
+  }
 
   return (
     <main className="min-w-0 flex-1 bg-brand-canvas px-5 py-8 md:px-8">
@@ -35,23 +54,74 @@ export default function ProjectEditor() {
           <div className="flex flex-wrap items-center gap-2">
 
             {/* Invite customer */}
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-brand-accent hover:bg-brand-hover"
-            >
+            <Button className="h-auto gap-2 bg-brand px-4 py-3 text-sm font-semibold text-brand-accent hover:bg-brand-hover">
               <UserPlus className="size-4" />
               Invite customer
-            </button>
+            </Button>
 
             {/* Upload new version */}
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.showModal()}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-brand-accent hover:bg-brand-hover"
-            >
-              <Upload className="size-4" />
-              Upload new version
-            </button>
+            <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
+              <DialogTrigger
+                render={
+                  <Button className="h-auto gap-2 bg-brand px-4 py-3 text-sm font-semibold text-brand-accent hover:bg-brand-hover" />
+                }
+              >
+                <Upload className="size-4" />
+                Upload new version
+              </DialogTrigger>
+
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-bold text-brand">
+                    Upload new version
+                  </DialogTitle>
+
+                  <DialogDescription className="text-brand-muted">
+                    Choose a replacement cut to add to this project.
+                  </DialogDescription>
+                </DialogHeader>
+
+                {/* File selection */}
+                <label className="flex cursor-pointer flex-col items-center rounded-lg border-2 border-brand-line bg-brand-canvas p-8 text-center">
+                  <Upload className="mb-3 size-8 text-brand-link" />
+
+                  <span className="text-sm font-semibold text-brand">
+                    {selectedFile?.name ?? "Choose a video file"}
+                  </span>
+
+                  <span className="mt-2 text-xs text-brand-muted">
+                    MP4, MOV or WEBM
+                  </span>
+
+                  <input
+                    type="file"
+                    accept=".mp4,.mov,.webm"
+                    className="sr-only"
+                    onChange={(event) =>
+                      setSelectedFile(event.target.files?.[0] ?? null)
+                    }
+                  />
+                </label>
+
+                <p className="text-xs text-brand-muted">
+                  Version 3 will be created.
+                </p>
+
+                <DialogFooter>
+                  <DialogClose render={<Button variant="outline" />}>
+                    Cancel
+                  </DialogClose>
+
+                  <Button
+                    disabled={!selectedFile}
+                    onClick={handleUpload}
+                    className="bg-brand text-brand-accent hover:bg-brand-hover"
+                  >
+                    Upload version
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
           </div>
         </div>
@@ -101,7 +171,7 @@ export default function ProjectEditor() {
                   className="inline-flex items-center gap-2 rounded-lg bg-[#191919] px-5 py-3 text-sm font-semibold text-[#F3DDAA] transition-colors hover:bg-[#303030]"
                 >
                   <Download className="size-4" />
-                  Export video
+                  Export Markers
                 </button>
               </div>
               
@@ -126,71 +196,6 @@ export default function ProjectEditor() {
 
           </aside>
         </div>
-
-        {/* Upload dialog */}
-        <dialog
-          ref={dialogRef}
-          aria-labelledby="upload-title"
-          onClose={() => setSelectedFile(null)}
-          className="m-auto w-full max-w-md rounded-xl border bg-white p-6 shadow-2xl backdrop:bg-black/60"
-        >
-          <h2
-            id="upload-title"
-            className="text-xl font-bold text-brand"
-          >
-            Upload new version
-          </h2>
-
-          <p className="mt-1 text-sm text-brand-muted">
-            Choose a replacement cut to add to this project.
-          </p>
-
-          {/* File selection */}
-          <label className="mt-6 flex cursor-pointer flex-col items-center rounded-lg border-2 border-brand-line bg-brand-canvas p-8 text-center">
-            <Upload className="mb-3 size-8 text-brand-link" />
-
-            <span className="text-sm font-semibold text-brand">
-              {selectedFile?.name ?? "Choose a video file"}
-            </span>
-
-            <span className="mt-2 text-xs text-brand-muted">
-              MP4, MOV or WEBM
-            </span>
-
-            <input
-              type="file"
-              accept=".mp4,.mov,.webm"
-              className="sr-only"
-              onChange={(event) =>
-                setSelectedFile(event.target.files?.[0] ?? null)
-              }
-            />
-          </label>
-
-          <p className="mt-4 text-xs text-brand-muted">
-            Version 3 will be created.
-          </p>
-
-          {/* Buttons */}
-          <div className="mt-6 flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              className="rounded-lg border px-4 py-2 text-sm"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="button"
-              disabled={!selectedFile}
-              onClick={() => dialogRef.current?.close()}
-              className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-accent disabled:opacity-50"
-            >
-              Upload version
-            </button>
-          </div>
-        </dialog>
       </div>
     </main>
   )
