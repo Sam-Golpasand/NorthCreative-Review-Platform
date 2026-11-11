@@ -3,10 +3,7 @@ package com.editingplatform.service;
 import com.editingplatform.dtos.ProjectDetailsDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.dtos.VersionSummaryDTO;
-import com.editingplatform.model.Project;
-import com.editingplatform.model.User;
 import com.editingplatform.repository.ProjectRepository;
-import com.editingplatform.repository.UserRepository;
 import com.editingplatform.repository.VideoRepository;
 
 import org.springframework.http.HttpStatus;
@@ -14,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
