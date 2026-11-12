@@ -37,6 +37,7 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/user/create").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/api/user/password").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/user/delete/*").hasRole("ADMIN")
                 // This is only for testing. Remove later
                 .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
