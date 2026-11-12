@@ -61,6 +61,6 @@ CREATE TABLE IF NOT EXISTS invite_links (
     max_uses int NOT NULL,
     current_uses int NOT NULL,
     PRIMARY KEY(id),
-    CONSTRAINT fk_invite_links_project_id FOREIGN KEY (project_id) REFERENCES project (id)
+    CONSTRAINT fk_invite_links_project_id FOREIGN KEY (project_id) REFERENCES projects (id)
 
 );
