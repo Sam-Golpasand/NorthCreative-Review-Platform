@@ -8,11 +8,20 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card"
+import axios from "axios";
 
 const inputClasses =
   "h-9 w-full rounded-lg border border-brand-line bg-white px-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus-visible:border-brand-link focus-visible:ring-3 focus-visible:ring-brand-accent/40"
 
   export default function Login() {
+
+    function login(e: Event) {
+      e.preventDefault();
+
+
+      axios.post("/api/auth/login")
+    }
+
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
@@ -23,7 +32,7 @@ const inputClasses =
       <CardContent>
         <form
           className="flex flex-col gap-4"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={login}
         >
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-medium">

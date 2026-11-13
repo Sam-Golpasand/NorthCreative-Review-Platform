@@ -1,6 +1,9 @@
 package com.editingplatform.security;
 
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -41,8 +44,25 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/projects/**").authenticated()
                 .anyRequest().authenticated());
+        http.authorizeHttpRequests(auth -> auth
+            .requestMatchers("api/user/create", "/api/auth/login").permitAll()
+            .anyRequest().authenticated()
+        ).formLogin(form -> form
+            .loginProcessingUrl("/api/auth/login")
+            .successHandler((request, response, authentication) -> {
+                response.setStatus(HttpServletResponse.SC_OK);
+            })
+            .failureHandler((request, response, authentication) -> {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            }))
+        .logout(logout -> logout
+                .logoutUrl("/api/auth/logout")
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                })
+            );
+        
         http.httpBasic(Customizer.withDefaults());
-        http.csrf(csrf -> csrf.disable());
         return http.build();
     }
 }
