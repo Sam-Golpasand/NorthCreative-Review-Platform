@@ -30,9 +30,9 @@ public class LocalFileStorageService implements FileStorageService {
     @Override
     public String store(MultipartFile file) throws IOException {
 
-        String storageKey = UUID.randomUUID().toString();
+        String filePath = UUID.randomUUID().toString();
 
-        Path destination = storageLocation.resolve(storageKey);
+        Path destination = storageLocation.resolve(filePath);
 
         Files.createDirectories(storageLocation);
 
@@ -40,15 +40,15 @@ public class LocalFileStorageService implements FileStorageService {
             Files.copy(input, destination);
         }
 
-        return storageKey;
+        return filePath;
     }
 
     @Override
-    public Resource load(String storageKey) throws IOException {
+    public Resource load(String filePath) throws IOException {
 
-        Path file = storageLocation.resolve(storageKey).normalize();
+        Path file = storageLocation.resolve(filePath).normalize();
 
-        if (!file.startsWith(storageLocation) || !Files.exists(file)) {
+        if (!file.startsWith(storageLocation) || !Files.exists(file) || file.equals(storageLocation)) {
             throw new FileNotFoundException("Video not found");
         }
 
@@ -56,12 +56,15 @@ public class LocalFileStorageService implements FileStorageService {
     }
 
     @Override
-    public void delete(String storageKey) throws IOException {
+    public void delete(String filePath) throws IOException {
 
-        Path file = storageLocation.resolve(storageKey).normalize();
+        Path file = storageLocation.resolve(filePath).normalize();
 
-        if (file.startsWith(storageLocation)) {
-            Files.deleteIfExists(file);
+        if (!file.startsWith(storageLocation) || file.equals(storageLocation)) {
+            throw new IOException("Invalid storage key");
         }
+        Files.deleteIfExists(file);
     }
+
+
 }

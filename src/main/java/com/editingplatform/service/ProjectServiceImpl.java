@@ -139,20 +139,20 @@ public class ProjectServiceImpl implements ProjectService {
                     HttpStatus.FORBIDDEN, "Only creator may delete project");
         }
 
-        List<String> storageKeys = videoRepository.findFilePathsByProjectId(projectId);
+        List<String> filePaths = videoRepository.findFilePathsByProjectId(projectId);
 
         projectRepository.deleteById(projectId);
 
-        for (String key: storageKeys) {
-            deleteQuietly(key);
+        for (String filePath: filePaths) {
+            deleteQuietly(filePath);
         }
     }
 
-    private void deleteQuietly(String key) {
+    private void deleteQuietly(String filePath) {
         try {
-            fileStorageService.delete(key);
+            fileStorageService.delete(filePath);
         } catch (IOException | RuntimeException e) {
-            log.warn("Could not delete video file {}", key, e);
+            log.warn("Could not delete video file {}", filePath, e);
         }
     }
 }

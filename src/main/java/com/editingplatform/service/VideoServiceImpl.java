@@ -99,7 +99,7 @@ public class VideoServiceImpl implements VideoService {
     private void deleteQuietly(String filePath) {
         try {
             fileStorageService.delete(filePath);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             log.warn("Could not delete video file {}", filePath, e);
         }
     }

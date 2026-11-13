@@ -30,6 +30,7 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
     Optional<VersionSummaryDTO> getVersion(@Param("projectId") UUID projectId,
                                            @Param("versionNo") int versionNo);
 
-    @Query
+    // Accidentally returned video object before
+    @Query("select v.filePath from Video v where v.project.id = :projectId")
     List<String> findFilePathsByProjectId(@Param("projectId") UUID projectId);
 }
