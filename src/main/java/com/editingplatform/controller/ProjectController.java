@@ -36,6 +36,14 @@ public class ProjectController {
                 .body(projectService.createProject(request.title(), currentUser.id()));
     }
 
+    @DeleteMapping("/{projectId}")
+    public ResponseEntity<Void> deleteProject(
+            @PathVariable UUID projectId) {
+
+        projectService.deleteProject(projectId, currentUser.id());
+        return ResponseEntity.noContent().build();
+    }
+
     // For the overview of all the user's projects
     @GetMapping
     public ResponseEntity<List<ProjectSummaryDTO>> getProjectsForUser() {

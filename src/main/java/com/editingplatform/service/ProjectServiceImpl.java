@@ -4,15 +4,19 @@ import com.editingplatform.dtos.ProjectDetailsDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.dtos.VersionSummaryDTO;
 import com.editingplatform.model.Project;
+import com.editingplatform.model.User;
 import com.editingplatform.repository.ProjectRepository;
 import com.editingplatform.repository.UserRepository;
 import com.editingplatform.repository.VideoRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,15 +26,19 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectRepository projectRepository;
     private final VideoRepository videoRepository;
     private final UserRepository userRepository;
+    private final FileStorageService fileStorageService;
 
     public ProjectServiceImpl(
             ProjectRepository projectRepository,
             VideoRepository videoRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            FileStorageService fileStorageService) {
         this.projectRepository = projectRepository;
         this.videoRepository = videoRepository;
         this.userRepository = userRepository;
+        this.fileStorageService = fileStorageService;
     }
+    private static final Logger log = LoggerFactory.getLogger(ProjectServiceImpl.class);
 
     @Override
     public List<ProjectSummaryDTO> getProjectsForCurrentUser(UUID userId) {
@@ -95,23 +103,56 @@ public class ProjectServiceImpl implements ProjectService {
                 ));
     }
 
+    @Override
     @Transactional
     public ProjectSummaryDTO createProject(
         String title, UUID userId) {
 
+        if (title == null) { throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Invalid title");}
+
+        title = title.trim();
         if (title.isEmpty() || title.length() > 255) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Invalid title");
         }
-        title = title.trim();
 
         Project project = new Project();
+        User user = userRepository.getReferenceById(userId);
 
         project.setTitle(title);
-        project.setCreatedBy(userRepository.getReferenceById(userId));
-        project.getUsers().add(userRepository.getReferenceById(userId));
+        project.setCreatedBy(user);
+        project.getUsers().add(user);
 
         Project saved = projectRepository.save(project);
         return new ProjectSummaryDTO(saved.getId(), saved.getTitle(), null);
+    }
+
+    @Override
+    public void deleteProject(UUID projectId, UUID userId) {
+
+        // Validates membership or throws NOT FOUND
+        findProject(projectId, userId);
+
+        if (!projectRepository.existsByIdAndCreatedById(projectId, userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Only creator may delete project");
+        }
+
+        List<String> storageKeys = videoRepository.findFilePathsByProjectId(projectId);
+
+        projectRepository.deleteById(projectId);
+
+        for (String key: storageKeys) {
+            deleteQuietly(key);
+        }
+    }
+
+    private void deleteQuietly(String key) {
+        try {
+            fileStorageService.delete(key);
+        } catch (IOException | RuntimeException e) {
+            log.warn("Could not delete video file {}", key, e);
+        }
     }
 }

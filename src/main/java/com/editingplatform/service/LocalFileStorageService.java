@@ -20,7 +20,7 @@ public class LocalFileStorageService implements FileStorageService {
     private final Path storageLocation;
 
     public LocalFileStorageService(
-            @Value("${app.storage.location}") String location) {
+            @Value("${video.storage.root}") String location) {
 
         this.storageLocation = Paths.get(location)
                 .toAbsolutePath()

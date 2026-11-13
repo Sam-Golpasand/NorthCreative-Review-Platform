@@ -36,4 +36,7 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
         """)
     Optional<ProjectSummaryDTO> getProjectForUser(@Param("projectId") UUID projectId,
                                                   @Param("userId") UUID userId);
+
+    boolean existsByIdAndCreatedById(@Param("projectId") UUID projectId,
+                                     @Param("userId") UUID userId);
 }
