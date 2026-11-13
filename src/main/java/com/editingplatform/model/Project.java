@@ -37,8 +37,6 @@ public class Project {
     public LocalDateTime getCompletedAt() { return completedAt; }
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
 
-    public User getCreatedBy() { return createdBy; }
-
     public UUID getId() {
         return id;
     }
