@@ -32,8 +32,3 @@ export async function getCurrentUser(): Promise<User> {
   const { data } = await api.get<User>("/user/get-current");
   return data;
 }
-
-export async function fetchProjects(): Promise<unknown> {
-  const { data } = await api.get("/projects");
-  return data;
-}
