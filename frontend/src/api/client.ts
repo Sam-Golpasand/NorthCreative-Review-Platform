@@ -26,6 +26,7 @@ export async function signup(email: string, password: string, role: Role): Promi
 
 export async function logout(): Promise<void> {
   await api.post("/auth/logout");
+  localStorage.removeItem("user")
 }
 
 export async function getCurrentUser(): Promise<User> {
