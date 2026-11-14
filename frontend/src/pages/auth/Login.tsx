@@ -9,7 +9,6 @@ import {
   CardTitle,
 } from "../../components/ui/card"
 import { login, getCurrentUser } from "../../api/client";
-import type { FormEvent } from "react";
 
 const inputClasses =
   "h-9 w-full rounded-lg border border-brand-line bg-white px-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus-visible:border-brand-link focus-visible:ring-3 focus-visible:ring-brand-accent/40"
@@ -17,7 +16,7 @@ const inputClasses =
   export default function Login() {
     const navigate = useNavigate();
 
-    async function handleLogin(e: FormEvent<HTMLFormElement>) {
+    async function handleLogin(e: any) {
       e.preventDefault();
       const form = e.currentTarget;
       const email = (form.elements.namedItem("email") as HTMLInputElement).value;
@@ -27,9 +26,9 @@ const inputClasses =
         await login(email, password); 
         const user = await getCurrentUser(); 
         localStorage.setItem("user", JSON.stringify(user)); 
-        navigate("/");
-      } catch {
-        // TODO: surface a login error to the user
+        navigate("/projects");
+      } catch (error) {
+        console.error("Login failed:", error);
       }
     }
 
@@ -92,7 +91,7 @@ const inputClasses =
             </Link>
           </div>
 
-          <Button className="mt-2 w-full bg-brand text-brand-accent hover:bg-brand-hover">
+          <Button type="submit" className="mt-2 w-full bg-brand text-brand-accent hover:bg-brand-hover">
             Sign in
           </Button>
         </form>

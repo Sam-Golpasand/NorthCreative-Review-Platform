@@ -29,7 +29,7 @@ export async function logout(): Promise<void> {
 }
 
 export async function getCurrentUser(): Promise<User> {
-  const { data } = await api.get<User>("/user/me");
+  const { data } = await api.get<User>("/user/get-current");
   return data;
 }
 

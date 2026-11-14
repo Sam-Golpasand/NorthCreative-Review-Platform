@@ -39,7 +39,7 @@ export function ProjectCard(project: Project) {
       {/* Action */}
       <div className="flex items-center justify-end px-4 pb-4">
         <a
-          href={`projects/editor/${project.projectId}`}
+          href={`projects/customer/${project.projectId}`}
           className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand-link hover:text-brand"
           >
           Open project

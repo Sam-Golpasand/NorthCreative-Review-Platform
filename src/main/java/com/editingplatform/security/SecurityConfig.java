@@ -36,33 +36,35 @@ public class SecurityConfig {
     // Alle permissions skal hardcodes her
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(c -> c
+        http.csrf(csrf -> csrf.disable());
+        http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/user/create").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/user/delete/*").hasRole("ADMIN")
-                // This is only for testing. Remove later
                 .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
-                .requestMatchers(HttpMethod.GET,"/api/projects/**").authenticated()
-                .anyRequest().authenticated());
-        http.authorizeHttpRequests(auth -> auth
-            .requestMatchers("api/user/create", "/api/auth/login").permitAll()
-            .anyRequest().authenticated()
-        ).formLogin(form -> form
-            .loginProcessingUrl("/api/auth/login")
-            .successHandler((request, response, authentication) -> {
-                response.setStatus(HttpServletResponse.SC_OK);
-            })
-            .failureHandler((request, response, authentication) -> {
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
-            }))
-        .logout(logout -> logout
+                .requestMatchers(HttpMethod.GET, "/api/projects/**").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/user/get-current").authenticated()
+                .anyRequest().authenticated()
+        );
+
+        http.formLogin(form -> form
+                .loginProcessingUrl("/api/auth/login")
+                .successHandler((request, response, authentication) ->
+                        response.setStatus(HttpServletResponse.SC_OK))
+                .failureHandler((request, response, authentication) ->
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+        );
+
+        http.logout(logout -> logout
                 .logoutUrl("/api/auth/logout")
-                .logoutSuccessHandler((request, response, authentication) -> {
-                    response.setStatus(HttpServletResponse.SC_NO_CONTENT);
-                })
-            );
-        
+                .logoutSuccessHandler((request, response, authentication) ->
+                        response.setStatus(HttpServletResponse.SC_NO_CONTENT))
+        );
+
         http.httpBasic(Customizer.withDefaults());
+
         return http.build();
     }
 }
