@@ -8,11 +8,19 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { useState } from "react"
+import type { Role } from "@/types/auth"
 
 const inputClasses =
   "h-9 w-full rounded-lg border border-brand-line bg-white px-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus-visible:border-brand-link focus-visible:ring-3 focus-visible:ring-brand-accent/40"
 
+const segmentClasses =
+  "h-9 flex-1 gap-1.5 border-brand-line bg-white text-sm font-medium text-brand transition-colors hover:bg-brand-canvas  aria-pressed:bg-brand aria-pressed:text-white "
+
   export default function Signup() {
+  const [role, setRole] = useState<Role>("CUSTOMER")
+
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
@@ -85,6 +93,33 @@ const inputClasses =
               placeholder="Repeat your password"
               className={inputClasses}
             />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span id="signup-role-label" className="text-sm font-medium">
+              Account type
+            </span>
+            <ToggleGroup
+              aria-labelledby="signup-role-label"
+              variant="outline"
+              spacing={0}
+              value={[role]}
+              onValueChange={(value) => {
+                const next = value[0]
+                if (next) setRole(next as Role)
+              }}
+              className="w-full"
+            >
+              <ToggleGroupItem value="CUSTOMER" className={segmentClasses}>
+                Customer
+              </ToggleGroupItem>
+              <ToggleGroupItem value="EDITOR" className={segmentClasses}>
+                Editor
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <p className="text-xs text-brand-muted">
+              Customers submit videos for editing. Editors review and work on
+              them.
+            </p>
           </div>
 
           <label className="flex items-start gap-2 text-sm text-muted-foreground">

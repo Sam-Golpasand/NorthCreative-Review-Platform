@@ -1,6 +1,6 @@
 import ProjectsLayout from "./components/layout/ProjectsLayout"
 import ProjectCustomer from "./pages/projects/ProjectCustomer"
-import { BrowserRouter, Routes, Route} from "react-router-dom"
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import ProjectEditor from "./pages/projects/ProjectEditor"
 import ForgotPassword from "./pages/auth/ForgotPassword"
 import MainLayout from "./components/layout/MainLayout"
@@ -10,8 +10,40 @@ import Signup from "./pages/auth/Signup"
 import Export from "./pages/ExportTest"
 import Login from "./pages/auth/Login"
 import Home from "./pages/Home"
+import { getCurrentUser } from "./api/client"
+import { useEffect, useState, type ReactNode } from "react"
+import type { Role, User } from "./types/auth"
 
+  function RequireAuth({ children, requiredRoles }: {children: ReactNode, requiredRoles?: Role[] }) {
+    const [user, setUser] = useState<User | null>();
+    const [loading, setLoading] = useState<boolean>(true);
+
+    useEffect(() => {
+      getCurrentUser()
+      .then(data => setUser(data))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
+    })
+
+    if (loading) {
+      return <h2>shit is currently loading</h2>
+    }
+
+    if (!user) {
+      return <Navigate to="/auth/login" replace />
+    }
+
+    if (requiredRoles && !requiredRoles.includes(user.role)) {
+      return <Navigate to="/auth/405" replace />
+    }
+
+
+    return <>{children}</>
+  }
+  
 function App() {
+
+
   return (
     <BrowserRouter>
       <Routes>
@@ -21,14 +53,25 @@ function App() {
           <Route path="forgot-password" element={<ForgotPassword />} />
         </Route>
 
-          <Route path="projects" element={<ProjectsLayout />}>
-            <Route index element={<Projects />} />
-            <Route path="editor/:id" element={<ProjectEditor />} />
-            <Route path="customer/:id" element={<ProjectCustomer />} />
-          </Route>
+        <Route path="projects" element={
+          <RequireAuth>
+            <ProjectsLayout />
+          </RequireAuth>
+        }>
+          <Route index element={<Projects />} />
+          <Route path="editor/:id" element={
+            <RequireAuth requiredRoles={["EDITOR"]}>
+              <ProjectEditor />
+            </RequireAuth>
+            } />
+          <Route path="customer/:id" element={
+            <RequireAuth requiredRoles={["CUSTOMER"]}>
+              <ProjectCustomer />
+            </RequireAuth>} />
+        </Route>
 
-        <Route element={<MainLayout />}>  
-          <Route path="/" element={<Home />} />
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Navigate to="/auth/login" />} />
           <Route path="/export-test" element={<Export />} />
         </Route>
       </Routes>

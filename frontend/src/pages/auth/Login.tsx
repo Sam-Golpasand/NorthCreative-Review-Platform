@@ -1,5 +1,5 @@
 import { Button } from "../../components/ui/button"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import {
   Card,
   CardContent,
@@ -8,18 +8,29 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card"
-import axios from "axios";
+import { login, getCurrentUser } from "../../api/client";
+import type { FormEvent } from "react";
 
 const inputClasses =
   "h-9 w-full rounded-lg border border-brand-line bg-white px-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus-visible:border-brand-link focus-visible:ring-3 focus-visible:ring-brand-accent/40"
 
   export default function Login() {
+    const navigate = useNavigate();
 
-    function login(e: Event) {
+    async function handleLogin(e: FormEvent<HTMLFormElement>) {
       e.preventDefault();
+      const form = e.currentTarget;
+      const email = (form.elements.namedItem("email") as HTMLInputElement).value;
+      const password = (form.elements.namedItem("password") as HTMLInputElement).value;
 
-
-      axios.post("/api/auth/login")
+      try {
+        await login(email, password); 
+        const user = await getCurrentUser(); 
+        localStorage.setItem("user", JSON.stringify(user)); 
+        navigate("/");
+      } catch {
+        // TODO: surface a login error to the user
+      }
     }
 
   return (
@@ -32,7 +43,7 @@ const inputClasses =
       <CardContent>
         <form
           className="flex flex-col gap-4"
-          onSubmit={login}
+          onSubmit={handleLogin}
         >
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-medium">
