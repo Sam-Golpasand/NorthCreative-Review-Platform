@@ -29,6 +29,8 @@ public class VideoServiceImpl implements VideoService {
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
 
+    private static final Logger log = LoggerFactory.getLogger(VideoServiceImpl.class);
+
     public VideoServiceImpl(ProjectRepository projectRepository,
                             VideoRepository videoRepository,
                             UserRepository userRepository,
@@ -38,7 +40,6 @@ public class VideoServiceImpl implements VideoService {
         this.userRepository = userRepository;
         this.fileStorageService = fileStorageService;
     }
-    private static final Logger log = LoggerFactory.getLogger(VideoServiceImpl.class);
 
     @Override
     public VersionSummaryDTO uploadVideo(

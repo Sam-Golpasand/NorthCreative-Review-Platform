@@ -28,6 +28,8 @@ public class ProjectServiceImpl implements ProjectService {
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
 
+    private static final Logger log = LoggerFactory.getLogger(ProjectServiceImpl.class);
+
     public ProjectServiceImpl(
             ProjectRepository projectRepository,
             VideoRepository videoRepository,
@@ -38,7 +40,6 @@ public class ProjectServiceImpl implements ProjectService {
         this.userRepository = userRepository;
         this.fileStorageService = fileStorageService;
     }
-    private static final Logger log = LoggerFactory.getLogger(ProjectServiceImpl.class);
 
     @Override
     public List<ProjectSummaryDTO> getProjectsForCurrentUser(UUID userId) {
