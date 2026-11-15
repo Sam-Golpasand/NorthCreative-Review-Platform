@@ -41,6 +41,24 @@ import NotFound404 from "./pages/error/NotFound404"
 
     return <>{children}</>
   }
+
+  function ProjectDetail() {
+    const [user, setUser] = useState<User | null>(null)
+    const [loading, setLoading] = useState(true)
+
+    useEffect(() => {
+      getCurrentUser()
+        .then(data => setUser(data))
+        .catch(() => setUser(null))
+        .finally(() => setLoading(false))
+    }, [])
+
+    if (loading) return <h2>Loading…</h2>
+    if (!user) return <Navigate to="/auth/login" replace />
+
+
+    return user.role === "EDITOR" ? <ProjectEditor /> : <ProjectCustomer />
+}
   
 function App() {
 
@@ -60,21 +78,7 @@ function App() {
           </RequireAuth>
         }>
           <Route index element={<Projects />} />
-          <Route path="editor/:id" element={
-            <RequireAuth requiredRoles={["EDITOR"]}>
-              <ProjectEditor />
-            </RequireAuth>
-            } />
-          <Route path="customer/:id" element={
-            <RequireAuth requiredRoles={["CUSTOMER"]}>
-              <ProjectCustomer />
-            </RequireAuth>} />
-        </Route>
-        <Route path="/errors">
-            <Route path="/404" element={<NotFound404 />}>
-
-            </Route>
-
+          <Route path=":id" element={<ProjectDetail />} />
         </Route>
 
         <Route element={<MainLayout />}>
