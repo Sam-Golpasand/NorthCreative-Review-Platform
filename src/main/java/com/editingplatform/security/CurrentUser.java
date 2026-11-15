@@ -20,12 +20,15 @@ public class CurrentUser {
     }
 
     public UUID id() {
+        return user().getId();
+    }
+
+    public User user() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) {
+        if (auth == null || !auth.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
         return userRepository.findByEmail(auth.getName())
-                .map(User::getId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 }

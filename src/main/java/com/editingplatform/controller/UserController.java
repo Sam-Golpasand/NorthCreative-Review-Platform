@@ -1,6 +1,7 @@
 package com.editingplatform.controller;
 
 import com.editingplatform.model.User;
+import com.editingplatform.security.CurrentUser;
 import com.editingplatform.service.UserService;
 import jakarta.websocket.server.PathParam;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +17,11 @@ import java.util.UUID;
 public class UserController {
 
     private UserService userService;
+    private final CurrentUser currentUser;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, CurrentUser currentUser) {
         this.userService = userService;
+        this.currentUser = currentUser;
     }
 
 
@@ -31,6 +34,12 @@ public class UserController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+
+    // requires an already made session. Idk if its okay to do thsi but we ball
+    @GetMapping("/me")
+    public ResponseEntity<User> me() {
+        return ResponseEntity.ok(currentUser.user());
     }
 
     @DeleteMapping("/delete/{id}")
