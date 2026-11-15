@@ -131,7 +131,7 @@ class SecurityIntegrationTest {
         assertFalse(userRepository.existsById(target.getId()));
     }
 
-    // Helper function with a user
+    // Helper function taht saves a user
     private User saveUser(String email, Role role) {
         User user = new User();
         user.setEmail(email);
