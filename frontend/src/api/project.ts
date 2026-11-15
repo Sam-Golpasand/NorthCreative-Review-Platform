@@ -11,6 +11,13 @@ export async function fetchProjects() {
     return data;
 }
 
-export async function createProject() {
-    // not merged yet
+export async function createProject(projectTitle: string): Promise<Project> {
+
+    const project = {
+        title: projectTitle
+    }
+
+  const { data } = await api.post<Project>("/projects", project)
+
+    return data;
 }

@@ -13,6 +13,7 @@ import Home from "./pages/Home"
 import { getCurrentUser } from "./api/client"
 import { useEffect, useState, type ReactNode } from "react"
 import type { Role, User } from "./types/auth"
+import NotFound404 from "./pages/error/NotFound404"
 
   function RequireAuth({ children, requiredRoles }: {children: ReactNode, requiredRoles?: Role[] }) {
     const [user, setUser] = useState<User | null>();
@@ -68,6 +69,12 @@ function App() {
             <RequireAuth requiredRoles={["CUSTOMER"]}>
               <ProjectCustomer />
             </RequireAuth>} />
+        </Route>
+        <Route path="/errors">
+            <Route path="/404" element={<NotFound404 />}>
+
+            </Route>
+
         </Route>
 
         <Route element={<MainLayout />}>

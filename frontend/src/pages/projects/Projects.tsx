@@ -1,4 +1,4 @@
-import { fetchProjects } from "@/api/project";
+import { createProject, fetchProjects } from "@/api/project";
 import { ProjectCard } from "@/components/ProjectCard"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import {
@@ -21,9 +21,11 @@ import {
   Field,
   FieldGroup,
 } from "@/components/ui/field"
+import { useNavigate } from "react-router-dom";
 
 export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([])
+  const navigate = useNavigate()
 
   useEffect(() => {
     (async () => {
@@ -32,10 +34,19 @@ export default function Projects() {
     console.log("we are here")
   }, [])
 
-  function handleProjectCreate() {
+  async function handleProjectCreate(e: any) {
+    e.preventDefault()
 
-    // not merged yet
-    // TODO
+    console.log("we are here in the create projet")
+    try {
+      const form = e.currentTarget
+        const project: Project = await createProject((form.elements.namedItem("projectname") as HTMLInputElement).value)
+
+    navigate(`/projects/${project.id}`)
+    } catch (e) {
+      console.error(e)
+    }
+
   }
 
 
@@ -43,9 +54,9 @@ export default function Projects() {
     <>
     <div>
    <Dialog>
-      <form onSubmit={handleProjectCreate}>
         <DialogTrigger render={<Button variant="outline">Create project</Button>} />
         <DialogContent className="sm:max-w-sm">
+      <form onSubmit={handleProjectCreate}>
           <DialogHeader>
             <DialogTitle>Create new Project!</DialogTitle>
             <DialogDescription>
@@ -54,16 +65,16 @@ export default function Projects() {
           </DialogHeader>
           <FieldGroup>
             <Field>
-              <Label htmlFor="project-name">Project name</Label>
-              <Input id="project-name" name="project-name"/>
+              <Label htmlFor="projectname">Project name</Label>
+              <Input id="projectname" name="projectname"/>
             </Field>
           </FieldGroup>
           <DialogFooter>
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
             <Button type="submit">Create Project</Button>
           </DialogFooter>
-        </DialogContent>
       </form>
+        </DialogContent>
     </Dialog>
 
     </div>

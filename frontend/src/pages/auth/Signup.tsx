@@ -37,7 +37,7 @@ const segmentClasses =
       localStorage.setItem("user", JSON.stringify(user))
       navigate("/projects")
     } catch (e) {
-
+      console.error(e)
     }
 
   }
