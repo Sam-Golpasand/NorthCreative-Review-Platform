@@ -40,27 +40,20 @@ public class InviteController {
     // get information about an invite from its id.
     @GetMapping("/{id}")
     public ResponseEntity<?> getInvite(@PathVariable("id") UUID id) {
-        try {
-            InviteDTO inviteDto = inviteService.getInviteById(id);
-            if (inviteDto == null) {
-                return ResponseEntity.badRequest().body("Invite by that id does not exist");
-            }
-            return ResponseEntity.ok(inviteDto);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+        InviteDTO inviteDto = inviteService.getInviteById(id);
+        if (inviteDto == null) {
+            return ResponseEntity.badRequest().body("Invite by that id does not exist");
         }
+        return ResponseEntity.ok(inviteDto);
     }
 
     // return true if the invite link still has usages left, otherwise false. it does not update usages,
     // use
     @GetMapping("/{id}/isValid")
     public ResponseEntity<?> getIsValid(@PathVariable("id") UUID id) {
-        try {
             Boolean isValid = inviteService.getIsInviteValid(id);
             return ResponseEntity.ok(isValid);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+
     }
 
     // adds user to project and increase invite usage.
