@@ -28,9 +28,9 @@ export function ProjectCard(project: Project) {
 
       {/* Title + meta */}
       <div className="flex flex-col gap-1 px-4 pt-1">
-        <h3 className="text-lg font-bold text-foreground">{project.name}</h3>
+        <h3 className="text-lg font-bold text-foreground">{project.title}</h3>
         <p className="text-sm text-muted-foreground">
-          Main brand film · {project.videoLength} · v{project.versionNumber}
+          {/* Main brand film · {project.videoLength} · v{project.versionNumber} */}
         </p>
       </div>
 
@@ -39,7 +39,7 @@ export function ProjectCard(project: Project) {
       {/* Action */}
       <div className="flex items-center justify-end px-4 pb-4">
         <a
-          href={`projects/editor/${project.projectId}`}
+          href={`projects/customer/${project.id}`}
           className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand-link hover:text-brand"
           >
           Open project

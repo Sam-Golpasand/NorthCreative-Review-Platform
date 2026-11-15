@@ -41,7 +41,6 @@ public class Project {
         return id;
     }
 
-
     public String getTitle() {
         return title;
     }
@@ -57,6 +56,8 @@ public class Project {
     public void setUsers(Set<User> users) {
         this.users = users;
     }
+
+    public void setCreatedBy(User user) { this.createdBy = user; }
 
 //    public void addUser(User user) {
 //        users.add(user);

@@ -26,14 +26,10 @@ export async function signup(email: string, password: string, role: Role): Promi
 
 export async function logout(): Promise<void> {
   await api.post("/auth/logout");
+  localStorage.removeItem("user")
 }
 
 export async function getCurrentUser(): Promise<User> {
-  const { data } = await api.get<User>("/user/me");
-  return data;
-}
-
-export async function fetchProjects(): Promise<unknown> {
-  const { data } = await api.get("/projects");
+  const { data } = await api.get<User>("/user/get-current");
   return data;
 }

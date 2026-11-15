@@ -23,7 +23,7 @@ import type { Role, User } from "./types/auth"
       .then(data => setUser(data))
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
-    })
+    }, [])
 
     if (loading) {
       return <h2>shit is currently loading</h2>

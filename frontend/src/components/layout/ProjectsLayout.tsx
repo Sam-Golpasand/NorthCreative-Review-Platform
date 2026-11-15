@@ -15,6 +15,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "../ui/sidebar"
+import { logout } from "@/api/client";
 
 const items = [
   { title: "Projects", icon: LayoutGrid, url: "/projects" },
@@ -23,6 +24,10 @@ const items = [
 
 export default function ProjectsLayout() {
     const location = useLocation()
+
+  async function handleLogout() {
+    await logout();
+  }
 
   return (
     <SidebarProvider
@@ -73,7 +78,9 @@ export default function ProjectsLayout() {
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/70 transition-colors hover:bg-brand-hover hover:text-brand-accent"
             >
               <LogOut className="size-4" />
-              <span>Sign out</span>
+              <button onClick={handleLogout}>
+                <span>Sign out</span>
+              </button>
             </Link>
 
           {/* User profile */}

@@ -1,7 +1,5 @@
-
 export type Project = {
-    name: string,
-    versionNumber: number,
-    videoLength: string,
-    projectId: number,
-  }
+  id: string;
+  title: string;
+  latestVersion: number | null;
+};

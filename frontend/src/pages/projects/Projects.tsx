@@ -1,42 +1,92 @@
+import { fetchProjects } from "@/api/project";
 import { ProjectCard } from "@/components/ProjectCard"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import type { Project } from "@/types/project";
+import { FolderOpen } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import {
+  Field,
+  FieldGroup,
+} from "@/components/ui/field"
 
 export default function Projects() {
+  const [projects, setProjects] = useState<Project[]>([])
 
+  useEffect(() => {
+    (async () => {
+    setProjects(await fetchProjects())
+    })()
+    console.log("we are here")
+  }, [])
 
-  const projects: Project[] = [
-    {
-      name: "man idk",
-      versionNumber: 3,
-      videoLength: "03:20",
-      projectId: 3, //Maybe this is a UUID i dont remember and it doesnt really matter for this test.
-    },
-    {
-      name: "My project",
-      versionNumber: 2,
-      videoLength: "32:20",
-      projectId: 7, //Maybe this is a UUID i dont remember and it doesnt really matter for this test.
-    },
-    {
-      name: "The ad for some stuff i dont remmeber what ad though i am just testing long titles",
-      versionNumber: 3,
-      videoLength: "23:20",
-      projectId: 5, //Maybe this is a UUID i dont remember and it doesnt really matter for this test.
-    },
-    {
-      name: "Final project type shit",
-      versionNumber: 3,
-      videoLength: "00:25",
-      projectId: 1, //Maybe this is a UUID i dont remember and it doesnt really matter for this test.
-    },
-  ]
+  function handleProjectCreate() {
+
+    // not merged yet
+    // TODO
+  }
+
 
   return (
+    <>
+    <div>
+   <Dialog>
+      <form onSubmit={handleProjectCreate}>
+        <DialogTrigger render={<Button variant="outline">Create project</Button>} />
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Create new Project!</DialogTitle>
+            <DialogDescription>
+              Here you can create a project where you can upload a video to get it reviewed by a customer!
+            </DialogDescription>
+          </DialogHeader>
+          <FieldGroup>
+            <Field>
+              <Label htmlFor="project-name">Project name</Label>
+              <Input id="project-name" name="project-name"/>
+            </Field>
+          </FieldGroup>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline">Cancel</Button>} />
+            <Button type="submit">Create Project</Button>
+          </DialogFooter>
+        </DialogContent>
+      </form>
+    </Dialog>
+
+    </div>
     <div className="grid grid-cols-3 gap-4 m-4">
 
-        {projects.map((project: Project, i) => (
+      
+      {projects.length == 0 ? (
+      <Empty className="min-h-100 border">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FolderOpen />
+          </EmptyMedia>
+          <EmptyTitle>No projects yet</EmptyTitle>
+          <EmptyDescription>
+            Your projects will appear here once they are created.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+      ) : 
+        projects.map((project: Project, i) => (
           <ProjectCard key={i} {...project}/>
         ))}
     </div>
+    </>
   );
 }

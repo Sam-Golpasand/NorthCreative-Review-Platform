@@ -1,11 +1,13 @@
 package com.editingplatform.controller;
 
 
+import com.editingplatform.dtos.CreateProjectRequest;
 import com.editingplatform.dtos.ProjectDetailsDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.dtos.VersionSummaryDTO;
 import com.editingplatform.security.CurrentUser;
 import com.editingplatform.service.ProjectService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,6 +27,22 @@ public class ProjectController {
         this.currentUser = currentUser;
     }
 
+    @PostMapping
+    public ResponseEntity<ProjectSummaryDTO> createProject(
+            @RequestBody CreateProjectRequest request
+            ) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(projectService.createProject(request.title(), currentUser.id()));
+    }
+
+    @DeleteMapping("/{projectId}")
+    public ResponseEntity<Void> deleteProject(
+            @PathVariable UUID projectId) {
+
+        projectService.deleteProject(projectId, currentUser.id());
+        return ResponseEntity.noContent().build();
+    }
 
     // For the overview of all the user's projects
     @GetMapping
