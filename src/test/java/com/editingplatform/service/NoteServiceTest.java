@@ -1,0 +1,232 @@
+
+package com.editingplatform.service;
+
+import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.util.List;
+import java.util.UUID;
+import java.nio.charset.StandardCharsets;
+
+import com.editingplatform.model.Note;
+import com.editingplatform.model.Status;
+import com.editingplatform.repository.NoteRepository;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+import java.util.Optional;
+
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.editingplatform.model.User;
+import com.editingplatform.model.Video;
+import com.editingplatform.parser.EdlParser;
+import com.editingplatform.parser.ParsedMarker;
+import com.editingplatform.repository.VideoRepository;
+import com.editingplatform.security.CurrentUser;
+
+class NoteServiceTest {
+
+    @Test
+    void checkIfDownloadedNotesReturnValidXMLFormat() {
+
+        // We create a mock class
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        NoteServiceImpl noteDownloadService = new NoteServiceImpl(noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class));
+
+        // The test note
+        UUID projectId = UUID.randomUUID();
+        int versionId = 1;
+
+        Note note = new Note();
+        note.setTimeStamp(12120);
+        note.setNoteDuration(2131);
+        note.setComment("meow 1");
+        note.setColor("red");
+        note.setStatus(Status.ACTIVE);
+        note.setPublished(true);
+
+        // Makes the mock repository to return our test note
+        when(noteRepository.findExportableNotes(
+                projectId, versionId, Status.ACTIVE
+        )).thenReturn(List.of(note));
+
+        // Runs the service using the mocked repository
+        byte[] file = noteDownloadService.downloadNotes(projectId, versionId);
+        String fileString = new String(file, StandardCharsets.UTF_8);
+
+        // The values we test for
+        assertTrue(fileString.contains("<fcpxml version=\"1.11\">"));
+        assertTrue(fileString.contains(
+            "<marker start=\"12120/1000s\" duration=\"2131/1000s\" value=\"meow 1\" note=\"red\"/>"
+        ));
+    }
+
+    @Test
+    void downloadNotesShouldHandleEmptyList() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        NoteServiceImpl service = new NoteServiceImpl(noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class));
+
+        UUID projectId = UUID.randomUUID();
+        int versionId = 1;
+
+        when(noteRepository.findExportableNotes(
+            projectId, versionId, Status.ACTIVE
+        )).thenReturn(List.of());
+
+        byte[] file = service.downloadNotes(projectId, versionId);
+        String fileString = new String(file, StandardCharsets.UTF_8);
+
+        assertTrue(fileString.contains("<fcpxml version=\"1.11\">"));
+        assertFalse(fileString.contains("<marker "));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void importNotesSavesOneNotePerMarker() {
+
+        // We create the mock classes
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        VideoRepository videoRepository = mock(VideoRepository.class);
+        CurrentUser currentUser = mock(CurrentUser.class);
+        EdlParser edlParser = mock(EdlParser.class);
+        NoteServiceImpl service = new NoteServiceImpl(noteRepository, videoRepository, currentUser, edlParser);
+
+        UUID projectId = UUID.randomUUID();
+        int versionId = 1;
+        Video video = new Video();
+        User user = new User();
+
+        // The fake uploaded file
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "Timeline 1.edl", "text/plain", "anything".getBytes(StandardCharsets.UTF_8)
+        );
+
+        // Makes the mocks return our test data
+        when(edlParser.parse(any())).thenReturn(List.of(
+                new ParsedMarker(12000, 0f, "blue", "first"),
+                new ParsedMarker(15000, 0f, "red", "second")
+        ));
+        when(videoRepository.findByProject_IdAndVersionNo(projectId, versionId))
+                .thenReturn(Optional.of(video));
+        when(currentUser.getCurrentUser()).thenReturn(user);
+
+        // Runs the service
+        int imported = service.importNotes(projectId, versionId, file);
+
+        // Grabs the list that was passed to saveAll
+        ArgumentCaptor<List<Note>> captor = ArgumentCaptor.forClass(List.class);
+        verify(noteRepository).saveAll(captor.capture());
+        List<Note> saved = captor.getValue();
+
+        // The values we test for
+        assertEquals(2, imported);
+        assertEquals(2, saved.size());
+        assertEquals(12000, saved.get(0).getTimeStamp());
+        assertEquals("blue", saved.get(0).getColor());
+        assertEquals("first", saved.get(0).getComment());
+        assertEquals(video, saved.get(0).getVideo());
+        assertEquals(user, saved.get(0).getUser());
+        assertEquals(Status.ACTIVE, saved.get(0).getStatus());
+        assertTrue(saved.get(0).isPublished());
+    }
+
+    @Test
+    void importNotesShouldThrow404WhenVideoNotFound() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        VideoRepository videoRepository = mock(VideoRepository.class);
+        CurrentUser currentUser = mock(CurrentUser.class);
+        EdlParser edlParser = mock(EdlParser.class);
+        NoteServiceImpl service = new NoteServiceImpl(noteRepository, videoRepository, currentUser, edlParser);
+
+        UUID projectId = UUID.randomUUID();
+        int versionId = 1;
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "Timeline 1.edl", "text/plain", "anything".getBytes(StandardCharsets.UTF_8)
+        );
+
+        when(edlParser.parse(any())).thenReturn(List.of(
+                new ParsedMarker(12000, 0f, "blue", "first")
+        ));
+        when(videoRepository.findByProject_IdAndVersionNo(projectId, versionId))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException e = assertThrows(ResponseStatusException.class,
+                () -> service.importNotes(projectId, versionId, file));
+
+        assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
+        verify(noteRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    void importNotesShouldThrow400OnEmptyFile() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        NoteServiceImpl service = new NoteServiceImpl(
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class));
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "Timeline 1.edl", "text/plain", new byte[0]
+        );
+
+        ResponseStatusException e = assertThrows(ResponseStatusException.class,
+                () -> service.importNotes(UUID.randomUUID(), 1, file));
+
+        assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+        verify(noteRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    void importNotesShouldThrow400OnWrongFileType() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        NoteServiceImpl service = new NoteServiceImpl(
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class));
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "notes.txt", "text/plain", "hello".getBytes(StandardCharsets.UTF_8)
+        );
+
+        ResponseStatusException e = assertThrows(ResponseStatusException.class,
+                () -> service.importNotes(UUID.randomUUID(), 1, file));
+
+        assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+        verify(noteRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    void importNotesShouldThrow400WhenParserFails() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        EdlParser edlParser = mock(EdlParser.class);
+        NoteServiceImpl service = new NoteServiceImpl(
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), edlParser);
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "Timeline 1.edl", "text/plain", "garbage".getBytes(StandardCharsets.UTF_8)
+        );
+
+        // Makes the parser fail like it would on a broken file
+        when(edlParser.parse(any())).thenThrow(new IllegalArgumentException("No markers found"));
+
+        ResponseStatusException e = assertThrows(ResponseStatusException.class,
+                () -> service.importNotes(UUID.randomUUID(), 1, file));
+
+        assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+        verify(noteRepository, never()).saveAll(anyList());
+    }
+}
