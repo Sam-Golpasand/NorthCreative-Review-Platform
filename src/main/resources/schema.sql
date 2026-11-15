@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS project_members (
     project_id UUID NOT NULL,
     user_id UUID NOT NULL,
     PRIMARY KEY (project_id, user_id),
-    CONSTRAINT fk_project_members_project_id FOREIGN KEY (project_id) REFERENCES projects (id),
+    CONSTRAINT fk_project_members_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
     CONSTRAINT fk_project_members_user_id FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS video (
     created_at TIMESTAMP NOT NULL,
     deleted_at TIMESTAMP,
     PRIMARY KEY (id),
-    CONSTRAINT fk_video_project_id FOREIGN KEY (project_id) REFERENCES projects (id),
+    CONSTRAINT fk_video_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
     CONSTRAINT fk_video_uploader_id FOREIGN KEY (uploader_id) REFERENCES users (id),
     CONSTRAINT uq_video_project_version UNIQUE (project_id, version_no)
 );
@@ -51,6 +51,16 @@ CREATE TABLE IF NOT EXISTS notes (
     comment VARCHAR (1000) NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT chk_notes_status CHECK (status IN ('ORPHANED', 'ACTIVE')),
-    CONSTRAINT fk_notes_video_version_id FOREIGN KEY (video_id) REFERENCES video (id),
+    CONSTRAINT fk_notes_video_version_id FOREIGN KEY (video_id) REFERENCES video (id) ON DELETE CASCADE,
     CONSTRAINT fk_notes_author_id FOREIGN KEY (author_id) REFERENCES users (id)
+);
+
+CREATE TABLE IF NOT EXISTS invite_links (
+    id UUID NOT NULL,
+    project_id UUID NOT NULL,
+    max_uses int NOT NULL,
+    current_uses int NOT NULL,
+    PRIMARY KEY(id),
+    CONSTRAINT fk_invite_links_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+
 );

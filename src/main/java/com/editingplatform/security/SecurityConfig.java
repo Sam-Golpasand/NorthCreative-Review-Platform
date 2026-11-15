@@ -4,6 +4,7 @@ import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -33,21 +34,46 @@ public class SecurityConfig {
     }
 
 
-    // Alle permissions skal hardcodes her
+    // All new endpoints require permission here.
+    // If you see any missing, please add them
+    // Remember to check for project membership in the service layer if necessary
+    // Broad rules (e.g. /**) must go last, since the first match wins
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable());
         http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
+
+                // public
+                .requestMatchers(HttpMethod.GET, "/api/").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/user/create").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
+
+                // users
+                .requestMatchers(HttpMethod.PUT, "/api/user/password").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/user/delete/*").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
+
+                // This is only for testing. Remove later
+                .requestMatchers("/h2-console/**").permitAll()
+
+                // Exports
+                .requestMatchers(HttpMethod.GET, "/api/projects/*/versions/*/markers/download").hasRole("EDITOR")
+
+                // Projects
+                .requestMatchers(HttpMethod.POST, "/api/projects").hasRole("EDITOR")
+                .requestMatchers(HttpMethod.POST, "/api/projects/*/videos").hasRole("EDITOR")
+                .requestMatchers(HttpMethod.DELETE, "/api/projects/*").hasRole("EDITOR")
+                .requestMatchers(HttpMethod.GET, "/api/projects").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/projects/**").authenticated()
-                .requestMatchers(HttpMethod.GET, "/api/user/get-current").authenticated()
-                .anyRequest().authenticated()
-        );
+
+                // Invites
+                .requestMatchers(HttpMethod.POST, "/api/invite_links/create").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/invite_links/*/accept").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/invite_links/*").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/invite_links/*/isValid").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/invite_links/*/delete").authenticated()
+
+                // Any endpoint not listed above will be denied by default
+                .anyRequest().denyAll());
 
         http.formLogin(form -> form
                 .loginProcessingUrl("/api/auth/login")
