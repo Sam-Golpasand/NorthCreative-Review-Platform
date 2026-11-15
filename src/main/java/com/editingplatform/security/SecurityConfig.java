@@ -1,9 +1,6 @@
 package com.editingplatform.security;
 
 import jakarta.servlet.DispatcherType;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -72,6 +69,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/invite_links/*/isValid").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/invite_links/*/delete").authenticated()
 
+                .requestMatchers(HttpMethod.GET, "/api/user/get-current").authenticated()
+
                 // Any endpoint not listed above will be denied by default
                 .anyRequest().denyAll());
 
@@ -88,8 +87,6 @@ public class SecurityConfig {
                 .logoutSuccessHandler((request, response, authentication) ->
                         response.setStatus(HttpServletResponse.SC_NO_CONTENT))
         );
-
-        http.httpBasic(Customizer.withDefaults());
 
         return http.build();
     }
