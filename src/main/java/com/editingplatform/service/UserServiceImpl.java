@@ -23,13 +23,18 @@ public class UserServiceImpl implements UserService {
     @Override
     public User createUser(User user){
 
-        if (user.getPassword() == null || user.getPassword().isBlank())
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
             throw new IllegalArgumentException("Password is required");
-        if (user.getRole() != Role.EDITOR && user.getRole() != Role.CUSTOMER)
-            throw new IllegalArgumentException("Role must be EDITOR or CUSTOMER");
-        if (user.getEmail().length() < 4) {
-            throw new IllegalArgumentException("Email is too short");
         }
+
+        if (user.getRole() != Role.EDITOR && user.getRole() != Role.CUSTOMER) {
+            throw new IllegalArgumentException("Role must be EDITOR or CUSTOMER");
+        }
+
+        if (!isValidEmail(user.getEmail())) {
+            throw new IllegalArgumentException("Invalid email address");
+        }
+
         user.setPassword(encoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
@@ -48,6 +53,16 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByEmail(email).orElseThrow();
         user.setPassword(encoder.encode(newPassword));
         userRepository.save(user);
+    }
+
+    // Helper function to validate email 
+    private boolean isValidEmail(String email) {
+        if (email == null) {
+            return false;
+        }
+
+        String regex ="^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+        return email.matches(regex);
     }
 
 }
