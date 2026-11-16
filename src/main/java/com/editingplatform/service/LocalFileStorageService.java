@@ -30,9 +30,9 @@ public class LocalFileStorageService implements FileStorageService {
     @Override
     public String store(MultipartFile file) throws IOException {
 
-        String filePath = UUID.randomUUID().toString();
+        String storageKey = UUID.randomUUID().toString();
 
-        Path destination = storageLocation.resolve(filePath);
+        Path destination = storageLocation.resolve(storageKey);
 
         Files.createDirectories(storageLocation);
 
@@ -40,7 +40,7 @@ public class LocalFileStorageService implements FileStorageService {
             Files.copy(input, destination);
         }
 
-        return filePath;
+        return storageKey;
     }
 
     @Override
