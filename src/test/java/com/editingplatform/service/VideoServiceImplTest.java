@@ -1,19 +1,16 @@
 package com.editingplatform.service;
 
-import com.editingplatform.repository.ProjectRepository;
-import com.editingplatform.repository.VideoRepository;
-import com.editingplatform.repository.UserRepository;
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
+import com.editingplatform.repository.ProjectRepository;
+import com.editingplatform.repository.UserRepository;
+import com.editingplatform.repository.VideoRepository;
 
 @ExtendWith(MockitoExtension.class)
 class VideoServiceImplTest {
@@ -22,7 +19,8 @@ class VideoServiceImplTest {
     @Mock private ProjectRepository projectRepository;
     @Mock private VideoRepository videoRepository;
     @Mock private FileStorageService fileStorageService;
-
+    @Mock private VideoCompressionService compressionService;
+    
     @InjectMocks private VideoServiceImpl videoService;
 
     private final UUID projectId = UUID.randomUUID();

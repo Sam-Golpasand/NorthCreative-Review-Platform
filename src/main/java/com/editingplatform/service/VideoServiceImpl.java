@@ -1,44 +1,47 @@
 package com.editingplatform.service;
 
 
-import com.editingplatform.dtos.ProjectSummaryDTO;
-import com.editingplatform.dtos.VersionSummaryDTO;
-import com.editingplatform.model.Video;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import com.editingplatform.repository.ProjectRepository;
-import com.editingplatform.repository.VideoRepository;
-import com.editingplatform.repository.UserRepository;
 import org.springframework.web.server.ResponseStatusException;
 
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
-import java.util.UUID;
-
+import com.editingplatform.dtos.ProjectSummaryDTO;
+import com.editingplatform.dtos.VersionSummaryDTO;
+import com.editingplatform.model.Video;
+import com.editingplatform.repository.ProjectRepository;
+import com.editingplatform.repository.UserRepository;
+import com.editingplatform.repository.VideoRepository;
 @Service
 public class VideoServiceImpl implements VideoService {
     private final ProjectRepository projectRepository;
     private final VideoRepository videoRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+    private final VideoCompressionService compressionService;
 
     private static final Logger log = LoggerFactory.getLogger(VideoServiceImpl.class);
 
     public VideoServiceImpl(ProjectRepository projectRepository,
                             VideoRepository videoRepository,
                             UserRepository userRepository,
-                            FileStorageService fileStorageService) {
+                            FileStorageService fileStorageService, 
+                            VideoCompressionService compressionService) {
         this.projectRepository = projectRepository;
         this.videoRepository = videoRepository;
         this.userRepository = userRepository;
         this.fileStorageService = fileStorageService;
+        this.compressionService = compressionService;
     }
 
     @Override
@@ -65,7 +68,19 @@ public class VideoServiceImpl implements VideoService {
             Integer latest = projectSummaryDTO.latestVersion();
             int nextVersionNo = (latest == null) ? 1 : latest + 1;
 
-            String filePath = fileStorageService.store(file);
+            String originalKey = fileStorageService.store(file);
+
+            String filePath = UUID.randomUUID().toString();
+            try {
+                Path original = fileStorageService.load(originalKey).getFile().toPath();
+                compressionService.compress(original, original.resolveSibling(filePath));
+            } catch (VideoCompressionException e) {
+                deleteQuietly(filePath);
+                throw new ResponseStatusException(
+                        HttpStatus.UNPROCESSABLE_CONTENT, "Could not process video: " + e.getMessage(), e);
+            } finally {
+                deleteQuietly(originalKey);
+            }
 
             Video uploadedVideo = new Video();
             uploadedVideo.setVersionNo(nextVersionNo);
