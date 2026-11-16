@@ -3,28 +3,33 @@ package com.editingplatform.security;
 import com.editingplatform.model.Role;
 import com.editingplatform.model.User;
 import com.editingplatform.repository.UserRepository;
+
+import jakarta.servlet.http.HttpSession;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.MediaType;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:security_integration_test;DB_CLOSE_DELAY=-1",
@@ -37,8 +42,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SecurityIntegrationTest {
 
     private static final String PASSWORD = "TestPassword123";
-    private final PasswordEncoder encoder =
-            PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
     @Autowired
     private MockMvc mockMvc;
@@ -49,13 +52,18 @@ class SecurityIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private PasswordEncoder encoder;
+
+
     @Test
     void validCredentialsShouldAuthenticate() throws Exception {
         String email = uniqueEmail("valid");
         saveUser(email, Role.CUSTOMER);
 
-        mockMvc.perform(get("/api/projects")
-                        .header(HttpHeaders.AUTHORIZATION, basicAuth(email, PASSWORD)))
+        MockHttpSession session = login(email, PASSWORD);
+
+        mockMvc.perform(get("/api/projects").session(session))
                 .andExpect(status().isOk());
     }
 
@@ -64,8 +72,9 @@ class SecurityIntegrationTest {
         String email = uniqueEmail("wrong-password");
         saveUser(email, Role.CUSTOMER);
 
-        mockMvc.perform(get("/api/projects")
-                        .header(HttpHeaders.AUTHORIZATION, basicAuth(email, "WrongPassword123")))
+        mockMvc.perform(post("/api/auth/login")
+                        .param("username", email)
+                        .param("password", "WrongPassword123"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -73,16 +82,20 @@ class SecurityIntegrationTest {
     void unknownUserShouldBeRejected() throws Exception {
         String email = uniqueEmail("unknown");
 
-        mockMvc.perform(get("/api/projects")
-                        .header(HttpHeaders.AUTHORIZATION, basicAuth(email, PASSWORD)))
+        mockMvc.perform(post("/api/auth/login")
+                        .param("username", email)
+                        .param("password", PASSWORD))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void unauthenticatedUserShouldNotAccessProjects() throws Exception {
-        mockMvc.perform(get("/api/projects")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/projects")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnauthorized());
     }
 
+    // Might have to change this depending on our db design 
     @Test
     void authenticatedUserShouldAccessProjects() throws Exception {
         String email = uniqueEmail("project-member");
@@ -96,8 +109,9 @@ class SecurityIntegrationTest {
                 "INSERT INTO project_members (project_id, user_id) VALUES (?, ?)",
                 projectId, customer.getId());
 
-        mockMvc.perform(get("/api/projects")
-                        .header(HttpHeaders.AUTHORIZATION, basicAuth(email, PASSWORD)))
+        MockHttpSession session = login(email, PASSWORD);
+
+        mockMvc.perform(get("/api/projects").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(projectId.toString()))
                 .andExpect(jsonPath("$[0].title").value("Security test project"));
@@ -109,8 +123,10 @@ class SecurityIntegrationTest {
         saveUser(email, Role.CUSTOMER);
         User target = saveUser(uniqueEmail("target"), Role.CUSTOMER);
 
+        MockHttpSession session = login(email, PASSWORD);
+
         mockMvc.perform(delete("/api/user/delete/{id}", target.getId())
-                        .header(HttpHeaders.AUTHORIZATION, basicAuth(email, PASSWORD)))
+                        .session(session))
                 .andExpect(status().isForbidden());
 
         assertTrue(userRepository.existsById(target.getId()));
@@ -118,12 +134,14 @@ class SecurityIntegrationTest {
 
     @Test
     void adminShouldBeAllowedToDeleteUsers() throws Exception {
-        String adminEmail = uniqueEmail("admin");
-        saveUser(adminEmail, Role.ADMIN);
+        String email = uniqueEmail("admin");
+        saveUser(email, Role.ADMIN);
         User target = saveUser(uniqueEmail("delete-me"), Role.CUSTOMER);
 
+        MockHttpSession session = login(email, PASSWORD);
+
         mockMvc.perform(delete("/api/user/delete/{id}", target.getId())
-                        .header(HttpHeaders.AUTHORIZATION, basicAuth(adminEmail, PASSWORD)))
+                        .session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string("User successfully deleted"));
 
@@ -145,11 +163,19 @@ class SecurityIntegrationTest {
         return prefix + "-" + UUID.randomUUID() + "@example.com";
     }
 
-    // Creates a Basic Authentication header containing Base64-encoded credentials 
-    // for testing authenticated HTTP requests.
-    private String basicAuth(String email, String password) {
-        String credentials = email + ":" + password;
-        String encoded = Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
-        return "Basic " + encoded;
-    }
+    // Helper function that does login
+    private MockHttpSession login(String email, String password) throws Exception {
+    MvcResult result = mockMvc.perform(post("/api/auth/login")
+                    .param("username", email)
+                    .param("password", password))
+            .andExpect(status().isOk())
+            .andReturn();
+
+    HttpSession session = result.getRequest().getSession(false);
+
+    assertNotNull(session);
+
+    return (MockHttpSession) session;
+}
+
 }
