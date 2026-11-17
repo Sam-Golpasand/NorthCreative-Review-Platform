@@ -1,7 +1,6 @@
 import type { Project } from "@/types/project"
 import { ArrowLeft } from "lucide-react"
 import { Link } from "react-router-dom"
-import ProjectEditor from "./ProjectEditor"
 
 export default function ProjectCustomer(project: Project) {
   return (
@@ -26,7 +25,7 @@ export default function ProjectCustomer(project: Project) {
             </h1>
 
             <p className="mt-1 text-sm text-brand-muted">
-              Version {project.id} · Customer review
+              Version {project.latestVersion} · Customer review
             </p>
           </div>
         </div>

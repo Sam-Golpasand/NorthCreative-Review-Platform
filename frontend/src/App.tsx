@@ -15,6 +15,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import type { Role, User } from "./types/auth"
 import NotFound404 from "./pages/error/NotFound404"
 import ProjectView from "./pages/projects/ProjectView"
+import AcceptInvite from "./pages/invite/AcceptInvite"
 
   function RequireAuth({ children, requiredRoles }: {children: ReactNode, requiredRoles?: Role[] }) {
     const [user, setUser] = useState<User | null>();
@@ -66,8 +67,12 @@ function App() {
 
         <Route element={<MainLayout />}>
           <Route path="/" element={<Navigate to="/auth/login" />} />
+          <Route path="/invite/:id" element={<AcceptInvite />} />
           <Route path="/export-test" element={<Export />} />
         </Route>
+
+      
+        <Route path="*" element={<NotFound404 />} />
       </Routes>
     </BrowserRouter>
   )

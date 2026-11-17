@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Upload, UserPlus } from "lucide-react"
+import { ArrowLeft, InfoIcon, Upload } from "lucide-react"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -13,18 +13,46 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
+import InviteDialog from "@/components/InviteDialog"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
 import type { Project } from "@/types/project"
+import { uploadVideo } from "@/api/project"
+import FakeVideo from "@/components/FakeVideo"
 
 export default function ProjectEditor(project: Project) {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [uploading, setUploading] = useState(false)
 
-  function handleUpload() {
+  const latestVersion = project.latestVersion
+  const hasVideo = latestVersion !== null
+
+  async function handleUpload() {
     if (!selectedFile) return
 
-    // TODO: send selectedFile to the API, then refresh the project versions.
-    setSelectedFile(null)
-    setUploadOpen(false)
+    try {
+      setUploading(true)
+      await uploadVideo(project.id, selectedFile)
+      setSelectedFile(null)
+      setUploadOpen(false)
+    } catch (err) {
+      console.error("Failed to upload video:", err)
+    } finally {
+      setUploading(false)
+      window.location.reload();
+    }
   }
 
   return (
@@ -48,17 +76,18 @@ export default function ProjectEditor(project: Project) {
             </h1>
 
             <p className="mt-1 text-sm text-brand-muted">
-              Main brand video · Version {project.latestVersion} · Editor workspace
+              Main brand video ·{" "}
+              {hasVideo
+                ? `Version ${project.latestVersion}`
+                : "No video uploaded yet"}{" "}
+              · Editor workspace
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
 
             {/* Invite customer */}
-            <Button className="h-auto gap-2 bg-brand px-4 py-3 text-sm font-semibold text-brand-accent hover:bg-brand-hover">
-              <UserPlus className="size-4" />
-              Invite customer
-            </Button>
+            <InviteDialog projectId={project.id} />
 
             {/* Upload new version */}
             <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
@@ -68,17 +97,19 @@ export default function ProjectEditor(project: Project) {
                 }
               >
                 <Upload className="size-4" />
-                Upload new version
+                {hasVideo ? "Upload new version" : "Upload video"}
               </DialogTrigger>
 
               <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                   <DialogTitle className="text-xl font-bold text-brand">
-                    Upload new version
+                    {hasVideo ? "Upload new version" : "Upload your first video"}
                   </DialogTitle>
 
                   <DialogDescription className="text-brand-muted">
-                    Choose a replacement cut to add to this project.
+                    {hasVideo
+                      ? "Choose a replacement cut to add to this project."
+                      : "Pick the cut you want your customer to review."}
                   </DialogDescription>
                 </DialogHeader>
 
@@ -91,12 +122,12 @@ export default function ProjectEditor(project: Project) {
                   </span>
 
                   <span className="mt-2 text-xs text-brand-muted">
-                    MP4, MOV or WEBM
+                    MP4
                   </span>
 
                   <input
                     type="file"
-                    accept=".mp4,.mov,.webm"
+                    accept=".mp4"
                     className="sr-only"
                     onChange={(event) =>
                       setSelectedFile(event.target.files?.[0] ?? null)
@@ -105,7 +136,7 @@ export default function ProjectEditor(project: Project) {
                 </label>
 
                 <p className="text-xs text-brand-muted">
-                  Version 3 will be created.
+                  Version {(project.latestVersion ?? 0) + 1} will be created.
                 </p>
 
                 <DialogFooter>
@@ -114,11 +145,11 @@ export default function ProjectEditor(project: Project) {
                   </DialogClose>
 
                   <Button
-                    disabled={!selectedFile}
+                    disabled={!selectedFile || uploading}
                     onClick={handleUpload}
                     className="bg-brand text-brand-accent hover:bg-brand-hover"
                   >
-                    Upload version
+                    {uploading ? "Uploading…" : "Upload version"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -131,51 +162,36 @@ export default function ProjectEditor(project: Project) {
           {/* Left column */}
           <section className="min-w-0 space-y-4">
 
-              {/* Video placeholder */}
-              <div className="relative aspect-video overflow-hidden rounded-xl bg-linear-to-br from-brand-thumb-a to-brand-thumb-b">
+            {hasVideo ? (
+              <FakeVideo projectId={project.id} versionNo={latestVersion} />
+            ) : (
+              <Empty className="min-h-100 border">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Upload />
+                  </EmptyMedia>
 
-              {/* Play icon */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex size-16 items-center justify-center rounded-full bg-brand-accent shadow-lg">
-                  <span className="ml-1 text-2xl text-brand">▶</span>
-                  </div>
-              </div>
+                  <EmptyTitle>No video yet</EmptyTitle>
 
-              {/* Fake video controls */}
-              <div className="absolute bottom-0 w-full bg-brand p-4">
-                  <div className="h-1 w-full rounded-full bg-white/30">
-                  <div className="h-full w-1/3 rounded-full bg-brand-accent" />
-                  </div>
+                  <EmptyDescription>
+                    Upload a video to start this project. Versions and customer
+                    notes only exist once there is something to review.
+                  </EmptyDescription>
+                </EmptyHeader>
 
-                  <p className="mt-3 text-xs text-white">
-                  ▶ 01:15 / 03:45
-                  </p>
-              </div>
+                <EmptyContent>
+                  <Button
+                    type="button"
+                    onClick={() => setUploadOpen(true)}
+                    className="bg-brand text-brand-accent hover:bg-brand-hover"
+                  >
+                    <Upload className="size-4" />
+                    Upload video
+                  </Button>
+                </EmptyContent>
+              </Empty>
+            )}
 
-              </div>
-
-              {/* About video */}
-              <div className="rounded-xl border bg-white p-5">
-              <h2 className="text-sm font-semibold text-brand">
-                  About this video
-              </h2>
-
-              <p className="mt-2 text-sm text-brand-muted">
-                  Main brand film · 03:45 · Version {project.latestVersion}
-              </p>
-              </div>
-
-              {/* Export video */}
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#191919] px-5 py-3 text-sm font-semibold text-[#F3DDAA] transition-colors hover:bg-[#303030]"
-                >
-                  <Download className="size-4" />
-                  Export Markers
-                </button>
-              </div>
-              
           </section>
 
           {/* Right column */}
@@ -183,17 +199,22 @@ export default function ProjectEditor(project: Project) {
 
             <div className="border-b p-5">
               <h2 className="text-sm font-semibold text-brand">
-                  Customer feedback
+                Customer feedback
               </h2>
 
               <p className="mt-1 text-xs text-brand-muted">
-                  Only shared notes appear here.
+                Only shared notes appear here.
               </p>
             </div>
 
-              <div className="p-4">
-                {/* Comments will go here */}
-              </div>
+            <div className="p-4">
+              <Alert>
+                <AlertTitle>time</AlertTitle>
+                <AlertDescription>
+                  You can add components and dependencies to your app using the cli.
+                </AlertDescription>
+              </Alert>
+            </div>
 
           </aside>
         </div>
