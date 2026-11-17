@@ -21,3 +21,10 @@ export async function createProject(projectTitle: string): Promise<Project> {
 
     return data;
 }
+
+
+export async function getProjectDetails(projectId: string) {
+    
+    const { data } = await api.get<Project>(`/projects/${projectId}`)
+    return data;
+}

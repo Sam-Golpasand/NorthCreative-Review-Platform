@@ -1,7 +1,9 @@
+import type { Project } from "@/types/project"
 import { ArrowLeft } from "lucide-react"
 import { Link } from "react-router-dom"
+import ProjectEditor from "./ProjectEditor"
 
-export default function ProjectCustomer() {
+export default function ProjectCustomer(project: Project) {
   return (
     <main className="min-w-0 flex-1 bg-brand-canvas px-5 py-8 md:px-8">
       <div className="mx-auto max-w-7xl">
@@ -9,6 +11,7 @@ export default function ProjectCustomer() {
         {/* Back to projects */}
         <Link
           to="/projects"
+          replace
           className="mb-6 inline-flex items-center gap-2 text-sm text-brand-link hover:underline"
         >
           <ArrowLeft className="size-4" />
@@ -19,17 +22,13 @@ export default function ProjectCustomer() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-brand">
-              How AI is fucking ass
+            {project.title}
             </h1>
 
             <p className="mt-1 text-sm text-brand-muted">
-              Main brand video · Version 2 · Customer review
+              Version {project.id} · Customer review
             </p>
           </div>
-
-          <span className="rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-brand-accent">
-            ✓ Share feedback
-          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[2fr_1fr]">
@@ -66,9 +65,7 @@ export default function ProjectCustomer() {
                 About this video
             </h2>
 
-            <p className="mt-2 text-sm text-brand-muted">
-                Main brand film · 03:45 · Version 2
-            </p>
+            
             </div>
 
         </section>

@@ -14,6 +14,7 @@ import { getCurrentUser } from "./api/client"
 import { useEffect, useState, type ReactNode } from "react"
 import type { Role, User } from "./types/auth"
 import NotFound404 from "./pages/error/NotFound404"
+import ProjectView from "./pages/projects/ProjectView"
 
   function RequireAuth({ children, requiredRoles }: {children: ReactNode, requiredRoles?: Role[] }) {
     const [user, setUser] = useState<User | null>();
@@ -42,24 +43,6 @@ import NotFound404 from "./pages/error/NotFound404"
     return <>{children}</>
   }
 
-  function ProjectDetail() {
-    const [user, setUser] = useState<User | null>(null)
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-      getCurrentUser()
-        .then(data => setUser(data))
-        .catch(() => setUser(null))
-        .finally(() => setLoading(false))
-    }, [])
-
-    if (loading) return <h2>Loading…</h2>
-    if (!user) return <Navigate to="/auth/login" replace />
-
-
-    return user.role === "EDITOR" ? <ProjectEditor /> : <ProjectCustomer />
-}
-  
 function App() {
 
 
@@ -78,7 +61,7 @@ function App() {
           </RequireAuth>
         }>
           <Route index element={<Projects />} />
-          <Route path=":id" element={<ProjectDetail />} />
+          <Route path=":id" element={<ProjectView />} />
         </Route>
 
         <Route element={<MainLayout />}>

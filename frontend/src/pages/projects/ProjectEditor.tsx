@@ -13,8 +13,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import type { Project } from "@/types/project"
 
-export default function ProjectEditor() {
+export default function ProjectEditor(project: Project) {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
@@ -43,11 +44,11 @@ export default function ProjectEditor() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-brand">
-              How AI is fucking ass
+              {project.title}
             </h1>
 
             <p className="mt-1 text-sm text-brand-muted">
-              Main brand video · Version 2 · Editor workspace
+              Main brand video · Version {project.latestVersion} · Editor workspace
             </p>
           </div>
 
@@ -160,7 +161,7 @@ export default function ProjectEditor() {
               </h2>
 
               <p className="mt-2 text-sm text-brand-muted">
-                  Main brand film · 03:45 · Version 2
+                  Main brand film · 03:45 · Version {project.latestVersion}
               </p>
               </div>
 
