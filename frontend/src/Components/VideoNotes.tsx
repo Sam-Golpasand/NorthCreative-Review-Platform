@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useRef } from 'react';
 
 type Note = {
-  note: string;
-  timestamp: number;
+  comment: string;
+  timeStamp: number;
   color: string;
 };
 
@@ -15,22 +15,34 @@ function VideoNotes() {
   const [hoveredNote, setHoveredNote] = useState<Note | null>(null);  const duration = ref.current?.duration ?? 0;
   const [noteColor, setNoteColor] = useState("#4f46e5");
   
-  function saveNote() {
+  async function saveNote() {
     if (!ref.current || !text.trim()) return;
 
-    const newnote = {
-        note: text,
-        timestamp: ref.current.currentTime,
+    const newNote = {
+        videoId: "",
+        comment: text,
+        timeStamp: ref.current.currentTime,
         color: noteColor
       };
 
-      setNotes([...notes, newnote]);
-      setText("");
+      const response = await fetch("http://localhost:8080/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newNote)
+      });
+
+      if (!response.ok) {
+        console.error("Failed to save note:", response.statusText);
+      } else {
+        setNotes([...notes, newNote]);
+        setText("");
+        console.log("Note saved successfully");
+      }
     }
 
   return (
   <>
-  <div className="relative w-full max-w-[480px]">
+  <div className="relative w-full max-w-120">
     <video id="video"
       controls
       width={480}
@@ -42,13 +54,13 @@ function VideoNotes() {
       onEnded={() => setIsPlaying(false)}
     />
     
-    <div className="pointer-events-none absolute inset-x-[16px] bottom-[22px] h-0">
+    <div className="pointer-events-none absolute inset-x-4 bottom-5.5 h-0">
   {hoveredNote !== null && Number.isFinite(duration) && duration > 0 && (
     <span
       aria-hidden="true"
       className="absolute top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600"
       style={{
-        left: `${(hoveredNote.timestamp / duration) * 100}%`,
+        left: `${(hoveredNote.timeStamp / duration) * 100}%`,
         backgroundColor: hoveredNote.color,
       }}
     />
@@ -85,11 +97,11 @@ function VideoNotes() {
           onPointerLeave={() => setHoveredNote(null)}
           onClick={() => {
             if (ref.current && savedNote != null) {
-              ref.current.currentTime = savedNote.timestamp;
+              ref.current.currentTime = savedNote.timeStamp;
             }
           }}
           >
-            {savedNote.timestamp.toFixed(2)}s — {savedNote.note}
+            {savedNote.timeStamp.toFixed(2)}s — {savedNote.comment}
         </button>
     ))}
 </div>
