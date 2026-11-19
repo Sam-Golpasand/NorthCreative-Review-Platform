@@ -30,9 +30,9 @@ public class LocalFileStorageService implements FileStorageService {
     @Override
     public String store(MultipartFile file) throws IOException {
 
-        String storageKey = UUID.randomUUID().toString();
+        String filePath = UUID.randomUUID().toString();
 
-        Path destination = storageLocation.resolve(storageKey);
+        Path destination = storageLocation.resolve(filePath);
 
         Files.createDirectories(storageLocation);
 
@@ -40,7 +40,7 @@ public class LocalFileStorageService implements FileStorageService {
             Files.copy(input, destination);
         }
 
-        return storageKey;
+        return filePath;
     }
 
     @Override
@@ -61,7 +61,7 @@ public class LocalFileStorageService implements FileStorageService {
         Path file = storageLocation.resolve(filePath).normalize();
 
         if (!file.startsWith(storageLocation) || file.equals(storageLocation)) {
-            throw new IOException("Invalid storage key");
+            throw new IOException("Invalid file path");
         }
         Files.deleteIfExists(file);
     }
