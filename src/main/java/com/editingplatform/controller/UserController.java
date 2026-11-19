@@ -66,7 +66,7 @@ public class UserController {
 
     @GetMapping("/get-current")
     public ResponseEntity<User> me() {
-        return ResponseEntity.ok(currentUser.getCurrentUser());
+        return ResponseEntity.ok(currentUser.user());
     }
     
 
