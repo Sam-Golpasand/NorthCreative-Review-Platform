@@ -12,7 +12,6 @@ import com.editingplatform.model.Note;
 import com.editingplatform.model.Status;
 import com.editingplatform.repository.NoteRepository;
 
-// TO Sam: Implement the connection to the .edl file generator here
 
 @Service 
 public class NoteDownloadService {

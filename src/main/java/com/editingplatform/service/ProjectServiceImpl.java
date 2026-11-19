@@ -149,6 +149,7 @@ public class ProjectServiceImpl implements ProjectService {
                 ));
     }
 
+    // TODO this should be in VideoService no?
     private void deleteQuietly(String filePath) {
         try {
             fileStorageService.delete(filePath);

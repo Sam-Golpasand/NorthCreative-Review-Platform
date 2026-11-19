@@ -1,11 +1,15 @@
 package com.editingplatform.security;
 
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
@@ -14,6 +18,13 @@ import javax.sql.DataSource;
 
 @Configuration
 public class SecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        // Delegating encoder: hashes are stored with a {bcrypt} prefix.
+        // Must match the encoder used when users are created (UserServiceImpl).
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
 
     @Bean
     public UserDetailsManager userDetailsManager(DataSource dataSource) {
@@ -36,12 +47,13 @@ public class SecurityConfig {
     // Broad rules (e.g. /**) must go last, since the first match wins
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(c -> c
+        http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
 
                 // public
                 .requestMatchers(HttpMethod.GET, "/api/").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/user/create").permitAll()
+                .requestMatchers("/api/auth/login", "/api/auth/logout").permitAll()
 
                 // users
                 .requestMatchers(HttpMethod.PUT, "/api/user/password").authenticated()
@@ -49,7 +61,7 @@ public class SecurityConfig {
 
                 // This is only for testing. Remove later
                 .requestMatchers("/h2-console/**").permitAll()
-
+                
                 // Exports
                 .requestMatchers(HttpMethod.GET, "/api/projects/*/versions/*/markers/download").hasRole("EDITOR")
 
@@ -67,13 +79,34 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/invite_links/*/isValid").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/invite_links/*/delete").authenticated()
 
+                .requestMatchers(HttpMethod.GET, "/api/user/get-current").authenticated()
+
                 // Any endpoint not listed above will be denied by default
                 .anyRequest().denyAll());
 
-        http.httpBasic(Customizer.withDefaults());
+        // Session-based auth (JSESSIONID cookie). CSRF is disabled because the SPA
+        // talks to the API through the Vite same-origin proxy and the cookie is SameSite=Lax.
+        http.csrf(AbstractHttpConfigurer::disable);
+
+        http.formLogin(form -> form
+                .loginProcessingUrl("/api/auth/login")
+                .successHandler((request, response, authentication) -> {
+                    response.setStatus(HttpServletResponse.SC_OK);
+                })
+                .failureHandler((request, response, exception) -> {
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                }))
+        .logout(logout -> logout
+                .logoutUrl("/api/auth/logout")
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                })
+            );
+
         // for h2 tests only
         http.headers(h -> h.frameOptions(f -> f.sameOrigin()));
-        http.csrf(csrf -> csrf.disable());
+
+        http.httpBasic(Customizer.withDefaults());
         return http.build();
     }
 }
