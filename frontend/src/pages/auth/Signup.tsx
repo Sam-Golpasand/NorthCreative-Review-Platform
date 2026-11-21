@@ -1,5 +1,5 @@
 import { Button } from "../../components/ui/button"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import {
   Card,
   CardContent,
@@ -22,6 +22,10 @@ const segmentClasses =
   export default function Signup() {
     const navigate = useNavigate()
   const [role, setRole] = useState<Role>("CUSTOMER")
+  const [searchParams] = useSearchParams()
+
+  const next = searchParams.get("next")
+  const redirectTo = next?.startsWith("/") && !next.startsWith("//") ? next : "/projects"
 
   async function handleSignup(e: any) {
     e.preventDefault();
@@ -35,9 +39,9 @@ const segmentClasses =
       await login(email, password);
       const user = await getCurrentUser();
       localStorage.setItem("user", JSON.stringify(user))
-      navigate("/projects")
+      navigate(redirectTo)
     } catch (e) {
-
+      console.error(e)
     }
 
   }

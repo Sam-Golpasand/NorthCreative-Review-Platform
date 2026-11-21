@@ -8,7 +8,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Component
@@ -20,26 +19,17 @@ public class CurrentUser {
         this.userRepository = userRepository;
     }
 
-    public User getCurrentUser() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
+    public UUID id() {
+        return user().getId();
+    }
+
+    public User user() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
-
-        Optional<User> user = userRepository.findByEmail(auth.getName());
-
-        return user.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-
-    }
-
-    public UUID id() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        }
         return userRepository.findByEmail(auth.getName())
-                .map(User::getId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 }

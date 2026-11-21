@@ -41,6 +41,8 @@ public class UserController {
         }
     }
 
+    // requires an already made session. Idk if its okay to do thsi but we ball
+
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable("id") UUID id) {
         try {
@@ -64,7 +66,7 @@ public class UserController {
 
     @GetMapping("/get-current")
     public ResponseEntity<User> me() {
-        return ResponseEntity.ok(currentUser.getCurrentUser());
+        return ResponseEntity.ok(currentUser.user());
     }
     
 

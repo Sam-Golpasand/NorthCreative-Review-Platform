@@ -1,5 +1,5 @@
 import { Button } from "../../components/ui/button"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import {
   Card,
   CardContent,
@@ -15,6 +15,10 @@ const inputClasses =
 
   export default function Login() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+
+    const next = searchParams.get("next")
+    const redirectTo = next?.startsWith("/") && !next.startsWith("//") ? next : "/projects"
 
     async function handleLogin(e: any) {
       e.preventDefault();
@@ -26,7 +30,7 @@ const inputClasses =
         await login(email, password); 
         const user = await getCurrentUser(); 
         localStorage.setItem("user", JSON.stringify(user)); 
-        navigate("/projects");
+        navigate(redirectTo);
       } catch (error) {
         console.error("Login failed:", error);
       }

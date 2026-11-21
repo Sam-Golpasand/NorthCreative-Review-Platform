@@ -1,4 +1,4 @@
-import type { Project } from "@/types/project";
+import type { Project, VersionSummary } from "@/types/project";
 import axios from "axios";
 
 export const api = axios.create({
@@ -11,6 +11,38 @@ export async function fetchProjects() {
     return data;
 }
 
-export async function createProject() {
-    // not merged yet
+export async function createProject(projectTitle: string): Promise<Project> {
+
+    const project = {
+        title: projectTitle
+    }
+
+  const { data } = await api.post<Project>("/projects", project)
+
+    return data;
+}
+
+
+export async function getProjectDetails(projectId: string) {
+    
+    const { data } = await api.get<Project>(`/projects/${projectId}`)
+    return data;
+}
+
+export async function uploadVideo(projectId: string, file: File): Promise<VersionSummary> {
+
+    const formData = new FormData()
+    formData.append("file", file)
+
+    const { data } = await api.post<VersionSummary>(`/projects/${projectId}/videos`, formData)
+
+    return data;
+}
+
+export async function fetchProjectMarkers(projectId: string, versionNumber: number) {
+
+    const { data } = await api.get<Blob>(`/projects/${projectId}/versions/${versionNumber}/markers/download`,
+        { responseType: "blob" })
+
+    return data;
 }
