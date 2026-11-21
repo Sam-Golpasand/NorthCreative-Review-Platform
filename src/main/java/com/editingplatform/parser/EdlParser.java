@@ -8,6 +8,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class EdlParser {
 
+    /**
+     * Parses EDL content and extracts marker entries from lines beginning with the marker location prefix.
+     * Marker timestamps are converted from timecode to milliseconds, colors are read from Resolve color
+     * metadata when present or inferred from the marker text, and remaining text is used as the comment.
+     *
+     * @param edl the EDL file content to parse
+     * @return a list of parsed markers extracted from the EDL content
+     * @throws IllegalArgumentException if the EDL content is null, blank, contains malformed marker data,
+     *                                  contains malformed timecode data, or contains no markers
+     */
     public List<ParsedMarker> parse(String edl) {
         if (edl == null || edl.isBlank()) {
             throw new IllegalArgumentException("EDL file is empty");

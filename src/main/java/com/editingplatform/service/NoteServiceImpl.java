@@ -12,6 +12,7 @@ import com.editingplatform.model.User;
 import com.editingplatform.model.Video;
 import com.editingplatform.parser.EdlParser;
 import com.editingplatform.parser.ParsedMarker;
+import com.editingplatform.parser.XmlParser;
 import com.editingplatform.repository.VideoRepository;
 import com.editingplatform.security.CurrentUser;
 import org.springframework.http.HttpStatus;
@@ -32,12 +33,14 @@ public class NoteServiceImpl implements NoteService{
     private final VideoRepository videoRepository;
     private final CurrentUser currentUser;
     private final EdlParser edlParser;
+    private final XmlParser xmlParser;
 
-    public NoteServiceImpl(NoteRepository noteRepository, VideoRepository videoRepository, CurrentUser currentUser, EdlParser edlParser) {
+    public NoteServiceImpl(NoteRepository noteRepository, VideoRepository videoRepository, CurrentUser currentUser, EdlParser edlParser, XmlParser xmlParser) {
         this.noteRepository = noteRepository;
         this.videoRepository = videoRepository;
         this.currentUser = currentUser;
         this.edlParser = edlParser;
+        this.xmlParser = xmlParser;
     }
 
     @Override
@@ -49,8 +52,13 @@ public class NoteServiceImpl implements NoteService{
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
         }
         String filename = file.getOriginalFilename();
-        if (filename == null || !filename.toLowerCase().endsWith(".edl")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File must be an .edl file");
+        if (filename == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File has no name");
+        }
+        boolean isEdl = filename.toLowerCase().endsWith(".edl");
+        boolean isXml = filename.toLowerCase().endsWith(".xml") || filename.toLowerCase().endsWith(".fcpxml");
+        if (!isEdl && !isXml) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File must be an .edl, .xml or .fcpxml file");
         }
 
         //read the file into a String
@@ -64,7 +72,11 @@ public class NoteServiceImpl implements NoteService{
         // Parse it into markers
         List<ParsedMarker> markers;
         try {
-            markers = edlParser.parse(text);
+            if (isEdl) {
+                markers = edlParser.parse(text);
+            } else {
+                markers = xmlParser.parse(text);
+            }
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
@@ -72,7 +84,7 @@ public class NoteServiceImpl implements NoteService{
         //find the video and the user
         Video video = videoRepository.findByProject_IdAndVersionNo(projectId, versionId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Video not found"));
-        User author = currentUser.getCurrentUser();
+        User author = currentUser.user();
 
         // turn each marker into a Note
         List<Note> notes = new ArrayList<>();
