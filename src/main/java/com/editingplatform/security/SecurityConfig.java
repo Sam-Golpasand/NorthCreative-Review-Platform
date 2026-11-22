@@ -61,8 +61,7 @@ public class SecurityConfig {
 
                 // This is only for testing. Remove later
                 .requestMatchers("/h2-console/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/exportTest").permitAll()
-
+                
                 // Exports
                 .requestMatchers(HttpMethod.GET, "/api/projects/*/versions/*/markers/download").hasRole("EDITOR")
 

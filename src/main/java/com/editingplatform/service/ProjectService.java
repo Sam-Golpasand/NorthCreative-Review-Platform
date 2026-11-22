@@ -18,4 +18,7 @@ public interface ProjectService {
 
     VersionSummaryDTO getLatestVersion(UUID projectId, UUID userId);
 
+    ProjectSummaryDTO createProject(String title, UUID userId);
+
+    void deleteProject(UUID projectId, UUID userId);
 }
