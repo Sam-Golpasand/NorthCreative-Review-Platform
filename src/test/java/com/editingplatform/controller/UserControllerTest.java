@@ -1,7 +1,9 @@
 package com.editingplatform.controller;
 
+import com.editingplatform.EditingplatformApplication;
 import com.editingplatform.model.Role;
 import com.editingplatform.model.User;
+import com.editingplatform.security.CurrentUser;
 import com.editingplatform.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,12 +28,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class UserControllerTest {
     private UserService userService;
+    private CurrentUser currentUser;
+    private EditingplatformApplication editingplatformApplication;
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
         userService = mock(UserService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(userService)).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(userService, currentUser, editingplatformApplication)).build();
     }
 
     @Test
