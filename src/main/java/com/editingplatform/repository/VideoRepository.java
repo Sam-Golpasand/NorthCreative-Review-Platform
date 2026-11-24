@@ -35,4 +35,6 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
 
     @Query("select v.filePath from Video v where v.project.id = :projectId and v.versionNo = :versionNo and v.deletedAt is null")
     Optional<String> findFilePath(@Param("projectId") UUID projectId, @Param("versionNo") int versionNo);
+
+    Optional<Video> findByProject_IdAndVersionNo(UUID projectId, int versionNo);
 }
