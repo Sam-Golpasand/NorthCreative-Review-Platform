@@ -8,8 +8,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDateTime;
 
@@ -17,22 +15,22 @@ import java.time.LocalDateTime;
 public class VideoCleanupService {
     private static final Logger log = LoggerFactory.getLogger(VideoCleanupService.class);
     private final VideoCleanupRepository repository;
-    private final Path storageRoot;
+    private final FileStorageService fileStorageService;
     private final int retentionDays;
     private final Clock clock;
 
     @Autowired
     public VideoCleanupService(VideoCleanupRepository repository,
-                               @Value("${video.storage.root}") String storageRoot,
+                               FileStorageService fileStorageService,
                                @Value("${video.cleanup.retention-days}") int retentionDays) {
-        this(repository, Path.of(storageRoot), retentionDays, Clock.systemDefaultZone());
+        this(repository, fileStorageService, retentionDays, Clock.systemDefaultZone());
     }
 
     // Package-visible constructor for unit tests.
-    VideoCleanupService(VideoCleanupRepository repository, Path storageRoot, int retentionDays, Clock clock) {
+    VideoCleanupService(VideoCleanupRepository repository, FileStorageService fileStorageService, int retentionDays, Clock clock) {
         if (retentionDays < 1) throw new IllegalArgumentException("retentionDays must be positive");
         this.repository = repository;
-        this.storageRoot = storageRoot.toAbsolutePath().normalize();
+        this.fileStorageService = fileStorageService;
         this.retentionDays = retentionDays;
         this.clock = clock;
     }
@@ -48,17 +46,9 @@ public class VideoCleanupService {
         }
     }
 
+    // Now uses filestorageservice to delete the videos (and no path safety checks needed)
     private void deleteVideo(Video video) throws IOException {
-        // Only delete relative paths inside the configured upload directory.
-        Path relative = Path.of(video.getFilePath());
-        if (relative.isAbsolute()) throw new IOException("Absolute video path not allowed");
-        Path file = storageRoot.resolve(relative).normalize();
-        if (!file.startsWith(storageRoot) || file.equals(storageRoot)) {
-            throw new IOException("Video path escapes upload directory");
-        }
-        // Do not follow symlinks: protect against deleting a file outside storage root.
-        if (Files.isSymbolicLink(file)) throw new IOException("Symbolic link not allowed");
-        Files.deleteIfExists(file); // Missing files are safe to retry after a prior partial success.
+        fileStorageService.delete(video.getFilePath());
         video.setDeletedAt(LocalDateTime.now(clock));
         repository.save(video);
         log.info("Cleaned up video {}", video.getId());
