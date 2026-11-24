@@ -3,6 +3,7 @@ package com.editingplatform.service;
 import com.editingplatform.dtos.ProjectDetailsDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.dtos.VersionSummaryDTO;
+import com.editingplatform.dtos.ProjectMemberDTO;
 import com.editingplatform.model.Project;
 import com.editingplatform.model.User;
 import com.editingplatform.repository.ProjectRepository;
@@ -147,6 +148,12 @@ public class ProjectServiceImpl implements ProjectService {
         for (String filePath: filePaths) {
             deleteQuietly(filePath);
         }
+    }
+
+    @Override
+    public List<ProjectMemberDTO> getProjectMembers(UUID projectId, UUID userId) {
+        findProject(projectId, userId);
+        return projectRepository.findProjectMembers(projectId);
     }
 
     // TODO this should be in VideoService no?
