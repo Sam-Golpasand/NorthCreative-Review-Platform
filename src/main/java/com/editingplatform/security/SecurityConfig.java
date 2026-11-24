@@ -69,7 +69,7 @@ public class SecurityConfig {
 
                 // Projects
                 .requestMatchers(HttpMethod.POST, "/api/projects").hasRole("EDITOR")
-                .requestMatchers(HttpMethod.POST, "/api/projects/*/videos").hasRole("EDITOR")
+                .requestMatchers(HttpMethod.POST, "/api/projects/*/versions").hasRole("EDITOR")
                 .requestMatchers(HttpMethod.DELETE, "/api/projects/*").hasRole("EDITOR")
                 .requestMatchers(HttpMethod.GET, "/api/projects").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/projects/**").authenticated()

@@ -61,7 +61,7 @@ public class LocalFileStorageService implements FileStorageService {
         Path file = storageLocation.resolve(filePath).normalize();
 
         if (!file.startsWith(storageLocation) || file.equals(storageLocation)) {
-            throw new IOException("Invalid storage key");
+            throw new IOException("Invalid file path");
         }
         Files.deleteIfExists(file);
     }
