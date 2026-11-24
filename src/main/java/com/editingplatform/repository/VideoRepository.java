@@ -33,4 +33,6 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
     // Accidentally returned video object before
     @Query("select v.filePath from Video v where v.project.id = :projectId")
     List<String> findFilePathsByProjectId(@Param("projectId") UUID projectId);
+
+    Optional<Video> findByProject_IdAndVersionNo(UUID projectId, int versionNo);
 }
