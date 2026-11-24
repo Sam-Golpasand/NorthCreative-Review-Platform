@@ -47,6 +47,14 @@ public class R2Config {
                 .build();
     }
 
+    /**
+     * Presigned URLs are an S3 concept for granting temporary access to objects
+     * without exposing your API credentials. A presigned URL includes signature parameters
+     * in the URL itself, authorizing anyone with the URL to perform a specific operation
+     * (like GetObject or PutObject) on a specific object until the URL expires.
+     * They are ideal for granting temporary access to specific objects,
+     * such as allowing users to upload files directly to R2 or providing time-limited download links.
+     */
     @Bean
     public S3Presigner s3Presigner() {
         return S3Presigner.builder()
