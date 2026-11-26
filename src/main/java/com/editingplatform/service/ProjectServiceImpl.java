@@ -95,15 +95,6 @@ public class ProjectServiceImpl implements ProjectService {
                 ));
     }
 
-    private ProjectSummaryDTO findProject(
-            UUID projectId, UUID userId) {
-
-        return projectRepository.getProjectForUser(projectId, userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Project not found"
-                ));
-    }
-
     @Override
     @Transactional
     public ProjectSummaryDTO createProject(
@@ -149,6 +140,16 @@ public class ProjectServiceImpl implements ProjectService {
         }
     }
 
+    private ProjectSummaryDTO findProject(
+            UUID projectId, UUID userId) {
+
+        return projectRepository.getProjectForUser(projectId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Project not found"
+                ));
+    }
+
+    // TODO this should be in VideoService no?
     private void deleteQuietly(String filePath) {
         try {
             fileStorageService.delete(filePath);

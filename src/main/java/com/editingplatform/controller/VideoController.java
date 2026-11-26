@@ -3,6 +3,7 @@ package com.editingplatform.controller;
 import com.editingplatform.dtos.VersionSummaryDTO;
 import com.editingplatform.security.CurrentUser;
 import com.editingplatform.service.VideoService;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +14,7 @@ import java.util.UUID;
 
 
 @RestController
-@RequestMapping("/api/projects/{projectId}/videos")
+@RequestMapping("/api/projects/{projectId}/versions")
 @CrossOrigin(origins = "http://localhost:5173")
 public class VideoController {
 
@@ -41,5 +42,19 @@ public class VideoController {
                 .body(video);
     }
 
+    @GetMapping("/{versionNo}/video")
+    public ResponseEntity<Resource> streamVideo(
+            @PathVariable UUID projectId,
+            @PathVariable int versionNo
+            ) {
 
+        Resource video = videoService.getVideoFile(
+                projectId,
+                versionNo,
+                currentUser.id());
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.valueOf("video/mp4"))
+                .body(video);
+    }
 }

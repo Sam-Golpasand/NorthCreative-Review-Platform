@@ -59,6 +59,8 @@ public class Project {
 
     public void setCreatedBy(User user) { this.createdBy = user; }
 
+    public User getCreatedBy() { return createdBy; }
+
 //    public void addUser(User user) {
 //        users.add(user);
 //        user.getProjects().add(this);

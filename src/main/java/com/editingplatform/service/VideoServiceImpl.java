@@ -6,6 +6,7 @@ import com.editingplatform.dtos.VersionSummaryDTO;
 import com.editingplatform.model.Video;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import com.editingplatform.repository.UserRepository;
 import org.springframework.web.server.ResponseStatusException;
 
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -96,6 +98,26 @@ public class VideoServiceImpl implements VideoService {
 
     }
 
+    public Resource getVideoFile(
+            UUID projectId,
+            int versionNo,
+            UUID userId) {
+
+        findProject(projectId, userId);
+        String filePath = findFilePath(projectId, versionNo);
+
+        try {
+            return fileStorageService.load(filePath);
+        } catch (FileNotFoundException e) {
+            log.error("Video file missing for project {} version {}: {}", projectId, versionNo, filePath, e);
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Video file not found", e);
+        } catch (IOException e) {
+            log.error("Could not read video file {}", filePath, e);
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR, "Could not read video", e);
+        }
+    }
 
     private void deleteQuietly(String filePath) {
         try {
@@ -118,5 +140,22 @@ public class VideoServiceImpl implements VideoService {
                     header, 4, 4, StandardCharsets.US_ASCII)
                     .equals("ftyp");
         }
+    }
+
+    private ProjectSummaryDTO findProject(
+            UUID projectId, UUID userId) {
+
+        return projectRepository.getProjectForUser(projectId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Project not found"
+                ));
+    }
+
+    private String findFilePath(
+            UUID projectId, int versionNo) {
+        return videoRepository.findFilePath(projectId, versionNo)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Version not found"
+                ));
     }
 }
