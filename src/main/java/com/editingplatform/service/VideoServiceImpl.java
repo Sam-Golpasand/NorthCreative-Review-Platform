@@ -27,17 +27,20 @@ public class VideoServiceImpl implements VideoService {
     private final VideoRepository videoRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+    private final VideoCompressionService compressionService;
 
     private static final Logger log = LoggerFactory.getLogger(VideoServiceImpl.class);
 
     public VideoServiceImpl(ProjectRepository projectRepository,
                             VideoRepository videoRepository,
                             UserRepository userRepository,
-                            FileStorageService fileStorageService) {
+                            FileStorageService fileStorageService,
+                            VideoCompressionService compressionService) {
         this.projectRepository = projectRepository;
         this.videoRepository = videoRepository;
         this.userRepository = userRepository;
         this.fileStorageService = fileStorageService;
+        this.compressionService = compressionService;
     }
 
     @Override
@@ -64,7 +67,12 @@ public class VideoServiceImpl implements VideoService {
             Integer latest = projectSummaryDTO.latestVersion();
             int nextVersionNo = (latest == null) ? 1 : latest + 1;
 
-            String filePath = fileStorageService.store(file);
+            String filePath;
+
+            // Now always uploads compressed file
+            try (CompressedVideo compressed = compressionService.compress(file)) {
+                filePath = fileStorageService.store(compressed);
+            }
 
             Video uploadedVideo = new Video();
             uploadedVideo.setVersionNo(nextVersionNo);

@@ -34,6 +34,7 @@ class VideoServiceImplTest {
     @Mock private ProjectRepository projectRepository;
     @Mock private VideoRepository videoRepository;
     @Mock private FileStorageService fileStorageService;
+    @Mock private VideoCompressionService compressionService;
 
     @InjectMocks private VideoServiceImpl videoService;
 
