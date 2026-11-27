@@ -1,6 +1,6 @@
 import { getCurrentUser } from '@/api/client'
 import type { User } from '@/types/auth'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import ProjectEditor from './ProjectEditor'
 import ProjectCustomer from './ProjectCustomer'

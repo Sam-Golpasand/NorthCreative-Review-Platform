@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import { useRef } from 'react';
 
 type Note = {
@@ -7,25 +7,51 @@ type Note = {
   color: string;
 };
 
-function VideoNotes() {
+type VideoNotesProps = {
+  projectId: string;
+  versionNo: number;
+};
+
+function VideoNotes({ projectId, versionNo }: VideoNotesProps) {
   const [text, setText] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
   const ref = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hoveredNote, setHoveredNote] = useState<Note | null>(null);  const duration = ref.current?.duration ?? 0;
   const [noteColor, setNoteColor] = useState("#4f46e5");
-  
+
+  useEffect(() => {
+    async function loadNotes() {
+      const response = await fetch(
+          `/api/projects/${projectId}/versions/${versionNo}/notes`
+      );
+
+      if (!response.ok) {
+        console.error("Failed to load notes");
+        return;
+      }
+
+      const data = await response.json();
+
+      setNotes(data.map((note: Note) => ({
+        ...note,
+        timeStamp: note.timeStamp / 1000,
+      })));
+    }
+
+    loadNotes().catch(console.error);
+  }, [projectId, versionNo]);
+
   async function saveNote() {
     if (!ref.current || !text.trim()) return;
 
     const newNote = {
-        videoId: "",
         comment: text,
         timeStamp: ref.current.currentTime,
         color: noteColor
       };
 
-      const response = await fetch("http://localhost:8080/api/notes", {
+      const response = await fetch(`/api/projects/${projectId}/versions/${versionNo}/notes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newNote)
@@ -47,8 +73,8 @@ function VideoNotes() {
       controls
       width={480}
       ref={ref}
-      src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-      
+      src={`/api/projects/${projectId}/versions/${versionNo}/video`}
+
       onPlay={() => setIsPlaying(true)}
       onPause={() => setIsPlaying(false)}
       onEnded={() => setIsPlaying(false)}

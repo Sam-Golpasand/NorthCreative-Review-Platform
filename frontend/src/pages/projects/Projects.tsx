@@ -1,5 +1,5 @@
 import { createProject, fetchProjects } from "@/api/project";
-import { ProjectCard } from "@/components/ProjectCard"
+import { ProjectCard } from "@/components/ProjectCard";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import {
   Dialog,

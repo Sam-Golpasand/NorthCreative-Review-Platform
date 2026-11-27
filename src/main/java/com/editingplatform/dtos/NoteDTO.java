@@ -1,9 +1,6 @@
 package com.editingplatform.dtos;
 
-import java.util.UUID;
-
-public record CreateNoteRequest(
-        UUID videoId,
+public record NoteDTO(
         String comment,
         double timeStamp,
         String color
