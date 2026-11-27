@@ -1,18 +1,10 @@
+import axios from "axios";
 import {useEffect, useState} from "react";
 import { useRef } from 'react';
+import type { Note } from "@/types/note";
 
-type Note = {
-  comment: string;
-  timeStamp: number;
-  color: string;
-};
 
-type VideoNotesProps = {
-  projectId: string;
-  versionNo: number;
-};
-
-function VideoNotes({ projectId, versionNo }: VideoNotesProps) {
+export default function VideoNotes({ projectId, versionNo }: {projectId: string, versionNo: number}) {
   const [text, setText] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
   const ref = useRef<HTMLVideoElement>(null);
@@ -22,48 +14,42 @@ function VideoNotes({ projectId, versionNo }: VideoNotesProps) {
 
   useEffect(() => {
     async function loadNotes() {
-      const response = await fetch(
+
+      try  {
+      const { data } = await axios.get(
           `/api/projects/${projectId}/versions/${versionNo}/notes`
       );
-
-      if (!response.ok) {
-        console.error("Failed to load notes");
-        return;
-      }
-
-      const data = await response.json();
 
       setNotes(data.map((note: Note) => ({
         ...note,
         timeStamp: note.timeStamp / 1000,
       })));
+      } catch (error) {
+        console.error("Failed to getch notes: ", error)
+      }
     }
 
-    loadNotes().catch(console.error);
+    loadNotes();
   }, [projectId, versionNo]);
 
   async function saveNote() {
     if (!ref.current || !text.trim()) return;
 
-    const newNote = {
+    const newNote: Note = {
         comment: text,
         timeStamp: ref.current.currentTime,
         color: noteColor
       };
 
-      const response = await fetch(`/api/projects/${projectId}/versions/${versionNo}/notes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newNote)
-      });
+      try {
+      await axios.post(`/api/projects/${projectId}/versions/${versionNo}/notes`, newNote);
 
-      if (!response.ok) {
-        console.error("Failed to save note:", response.statusText);
-      } else {
         setNotes([...notes, newNote]);
         setText("");
-        console.log("Note saved successfully");
+      } catch(error) {
+        console.error(error);
       }
+      
     }
 
   return (
@@ -134,5 +120,3 @@ function VideoNotes({ projectId, versionNo }: VideoNotesProps) {
     </>
 );
 }
-
-export default VideoNotes;
