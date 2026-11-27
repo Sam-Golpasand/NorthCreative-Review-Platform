@@ -3,13 +3,13 @@ package com.editingplatform.controller;
 import com.editingplatform.dtos.VersionSummaryDTO;
 import com.editingplatform.security.CurrentUser;
 import com.editingplatform.service.VideoService;
-import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.net.URI;
 import java.util.UUID;
 
 
@@ -42,19 +42,17 @@ public class VideoController {
                 .body(video);
     }
 
+    // When a resource is temporarily available at a different URL,
+    // the server responds with 302 Found, previously known as "Moved Temporarily"
+    // The client follows the Location header to reach the resource.
+    // Because the redirect is temporary, clients keep using the original URI for future requests.
+    // source: http.dev/302
     @GetMapping("/{versionNo}/video")
-    public ResponseEntity<Resource> streamVideo(
-            @PathVariable UUID projectId,
-            @PathVariable int versionNo
-            ) {
-
-        Resource video = videoService.getVideoFile(
-                projectId,
-                versionNo,
-                currentUser.id());
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.valueOf("video/mp4"))
-                .body(video);
+    public ResponseEntity<Void> streamVideo(@PathVariable UUID projectId,
+                                            @PathVariable int versionNo) {
+        String videoUrl = videoService.getVideoUrl(projectId, versionNo, currentUser.id());
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create(videoUrl))
+                .build();
     }
 }
