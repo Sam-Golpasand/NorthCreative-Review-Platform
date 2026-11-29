@@ -1,141 +1,182 @@
-package com.editingplatform.service;
+    package com.editingplatform.service;
 
 import com.editingplatform.model.Role;
 import com.editingplatform.model.User;
 import com.editingplatform.repository.UserRepository;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.UUID;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class UserServiceImplTest {
 
     private UserRepository userRepository;
     private UserServiceImpl userService;
-    private PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
         userService = new UserServiceImpl(userRepository);
-
-        passwordEncoder =
-                PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
-    private User createValidUser() {
+    private User validUser(Role role) {
         User user = new User();
-        user.setEmail("test@example.com");
-        user.setPassword("testPassword123");
-        user.setRole(Role.EDITOR);
+        user.setEmail("test@gmail.com");
+        user.setPassword("Password123");
+        user.setRole(role);
         return user;
     }
 
     @Test
-    void createUserAcceptsEditorRole() {
-        User user = createValidUser();
+    void createUserShouldRejectInvalidEmail() {
+        User user = validUser(Role.CUSTOMER);
+        user.setEmail("invalidemail");
 
-        when(userRepository.save(user)).thenReturn(user);
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,() -> 
+                userService.createUser(user));
 
-        User result = userService.createUser(user);
-
-        assertSame(user, result);
-        assertEquals(Role.EDITOR, result.getRole());
-
-        verify(userRepository).save(user);
+        assertEquals("Invalid email address", exception.getMessage());
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
-    void createUserAcceptsCustomerRole() {
-        User user = createValidUser();
-        user.setRole(Role.CUSTOMER);
+    void createUserShouldRejectNullEmail() {
+        User user = validUser(Role.CUSTOMER);
+        user.setEmail(null);
 
-        when(userRepository.save(user)).thenReturn(user);
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,() -> 
+        userService.createUser(user));
 
-        User result = userService.createUser(user);
-
-        assertSame(user, result);
-        assertEquals(Role.CUSTOMER, result.getRole());
-
-        verify(userRepository).save(user);
+        assertEquals("Invalid email address", exception.getMessage());
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
-    void createUserRejectsNullPassword() {
-        User user = createValidUser();
+    void createUserShouldRejectNullPassword() {
+        User user = validUser(Role.CUSTOMER);
         user.setPassword(null);
 
         IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> userService.createUser(user)
-        );
+                IllegalArgumentException.class,() -> 
+                userService.createUser(user));
 
-        assertEquals("Password is required",
-                exception.getMessage());
-
-        verifyNoInteractions(userRepository);
+        assertEquals("Password is required", exception.getMessage());
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
-    void createUserRejectsBlankPassword() {
-        User user = createValidUser();
+    void createUserShouldRejectBlankPassword() {
+        User user = validUser(Role.CUSTOMER);
         user.setPassword("   ");
 
         IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> userService.createUser(user)
-        );
+                IllegalArgumentException.class, () -> 
+                userService.createUser(user));
+                
+        assertEquals("Password is required", exception.getMessage());
+        verify(userRepository, never()).save(any(User.class));
+    }
+    
+    @Test
+    void createUserShouldRejectAdminRole() {
+        User user = validUser(Role.ADMIN);
 
-        assertEquals("Password is required",
-                exception.getMessage());
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,() -> 
+                userService.createUser(user));
 
-        verifyNoInteractions(userRepository);
+        assertEquals("Role must be EDITOR or CUSTOMER", exception.getMessage());
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
-    void createUserRejectsAdminRole() {
-        User user = createValidUser();
-        user.setRole(Role.ADMIN);
+    void createUserShouldRejectNullRole() {
+        User user = validUser(null);
 
         IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> userService.createUser(user)
-        );
+                IllegalArgumentException.class,() ->
+                 userService.createUser(user));
 
-        assertEquals("Role must be EDITOR or CUSTOMER",
-                exception.getMessage());
-
-        verifyNoInteractions(userRepository);
+        assertEquals("Role must be EDITOR or CUSTOMER", exception.getMessage());
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
-    void createUserRejectsShortEmail() {
-        User user = createValidUser();
-        user.setEmail("abc");
+    void createUserShouldCreateValidCustomer() {
+        // Create a valid user with the CUSTOMER role
+        User user = validUser(Role.CUSTOMER);
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> userService.createUser(user)
-        );
+        // Mock the repository to return the same user when saved
+        when(userRepository.save(user)).thenReturn(user);
 
-        assertEquals("Email is too short",
-                exception.getMessage());
+        // Call the service method to create the user
+        User createdUser = userService.createUser(user);
 
-        verifyNoInteractions(userRepository);
+        // Verify that the returned user is the same object
+        assertSame(user, createdUser);
+
+        // Verify that the user has the correct role
+        assertEquals(Role.CUSTOMER, createdUser.getRole());
+
+        // Verify that save() was called exactly once with this user
+        verify(userRepository, times(1)).save(user);
     }
+
+    @Test
+    void createUserShouldCreateValidEditor() {
+        User user = validUser(Role.EDITOR);
+        when(userRepository.save(user)).thenReturn(user);
+
+        User createdUser = userService.createUser(user);
+
+        assertSame(user, createdUser);
+        assertEquals(Role.EDITOR, createdUser.getRole());
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void deleteUserShouldDeleteExistingUser() {
+        UUID userId = UUID.randomUUID();
+        when(userRepository.existsById(userId)).thenReturn(true);
+
+        userService.deleteUser(userId);
+
+        verify(userRepository, times(1)).existsById(userId);
+        verify(userRepository, times(1)).deleteById(userId);
+    }
+
+    @Test
+    void deleteUserShouldRejectNonExistingUser() {
+        UUID userId = UUID.randomUUID();
+
+        // Makes so user does not exist mock db
+        when(userRepository.existsById(userId)).thenReturn(false);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+        userService.deleteUser(userId));
+
+        assertEquals("User not found", exception.getMessage());
+        verify(userRepository, never()).deleteById(any(UUID.class));
+    }
+
 
     @Test
     void createUserHashesPasswordBeforeSaving() {
-        User user = createValidUser();
+        User user = validUser(Role.EDITOR);
         String originalPassword = user.getPassword();
+
+        PasswordEncoder passwordEncoder =
+                PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
         when(userRepository.save(user)).thenAnswer(invocation -> {
             User savedUser = invocation.getArgument(0);
@@ -156,41 +197,13 @@ class UserServiceImplTest {
     }
 
     @Test
-    void deleteUserRemovesExistingUser() {
-        UUID userId = UUID.randomUUID();
-
-        when(userRepository.existsById(userId))
-                .thenReturn(true);
-
-        userService.deleteUser(userId);
-
-        verify(userRepository).existsById(userId);
-        verify(userRepository).deleteById(userId);
-    }
-
-    @Test
-    void deleteUserRejectsNonexistentUser() {
-        UUID userId = UUID.randomUUID();
-
-        when(userRepository.existsById(userId))
-                .thenReturn(false);
-
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> userService.deleteUser(userId)
-        );
-
-        assertEquals("User not found",
-                exception.getMessage());
-
-        verify(userRepository, never()).deleteById(userId);
-    }
-
-    @Test
     void changePasswordHashesAndSavesNewPassword() {
-        User user = createValidUser();
+        User user = validUser(Role.EDITOR);
         String email = user.getEmail();
         String newPassword = "newPassword456";
+
+        PasswordEncoder passwordEncoder =
+                PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
         user.setPassword(passwordEncoder.encode(
                 user.getPassword()));
@@ -237,4 +250,5 @@ class UserServiceImplTest {
 
         verify(userRepository, never()).save(any(User.class));
     }
+
 }

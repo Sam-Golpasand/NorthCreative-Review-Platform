@@ -10,4 +10,9 @@ public interface VideoService {
             UUID projectId,
             MultipartFile file,
             UUID userId);
+
+    String getVideoUrl(
+            UUID projectId,
+            int versionNo,
+            UUID userId);
 }

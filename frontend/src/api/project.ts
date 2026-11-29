@@ -34,7 +34,7 @@ export async function uploadVideo(projectId: string, file: File): Promise<Versio
     const formData = new FormData()
     formData.append("file", file)
 
-    const { data } = await api.post<VersionSummary>(`/projects/${projectId}/videos`, formData)
+    const { data } = await api.post<VersionSummary>(`/projects/${projectId}/versions`, formData)
 
     return data;
 }

@@ -1,27 +1,114 @@
 package com.editingplatform.service;
 
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.editingplatform.model.User;
+import com.editingplatform.model.Video;
+import com.editingplatform.parser.EdlParser;
+import com.editingplatform.parser.ParsedMarker;
+import com.editingplatform.parser.XmlParser;
+import com.editingplatform.repository.VideoRepository;
+import com.editingplatform.security.CurrentUser;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.editingplatform.model.Note;
 import com.editingplatform.model.Status;
 import com.editingplatform.repository.NoteRepository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 
 @Service 
-public class NoteDownloadService {
+public class NoteServiceImpl implements NoteService{
 
     private final NoteRepository noteRepository;
+    private final VideoRepository videoRepository;
+    private final CurrentUser currentUser;
+    private final EdlParser edlParser;
+    private final XmlParser xmlParser;
 
-    public NoteDownloadService(NoteRepository noteRepository) {
+    public NoteServiceImpl(NoteRepository noteRepository, VideoRepository videoRepository, CurrentUser currentUser, EdlParser edlParser, XmlParser xmlParser) {
         this.noteRepository = noteRepository;
+        this.videoRepository = videoRepository;
+        this.currentUser = currentUser;
+        this.edlParser = edlParser;
+        this.xmlParser = xmlParser;
     }
 
+    @Override
+    @Transactional
+    public int importNotes(UUID projectId, int versionId, MultipartFile file) {
+
+        // check the file
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
+        }
+        String filename = file.getOriginalFilename();
+        if (filename == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File has no name");
+        }
+        boolean isEdl = filename.toLowerCase().endsWith(".edl");
+        boolean isXml = filename.toLowerCase().endsWith(".xml") || filename.toLowerCase().endsWith(".fcpxml");
+        if (!isEdl && !isXml) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File must be an .edl, .xml or .fcpxml file");
+        }
+
+        //read the file into a String
+        String text;
+        try {
+            text = new String(file.getBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read file");
+        }
+
+        // Parse it into markers
+        List<ParsedMarker> markers;
+        try {
+            if (isEdl) {
+                markers = edlParser.parse(text);
+            } else {
+                markers = xmlParser.parse(text);
+            }
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+
+        //find the video and the user
+        Video video = videoRepository.findByProject_IdAndVersionNo(projectId, versionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Video not found"));
+        User author = currentUser.user();
+
+        // turn each marker into a Note
+        List<Note> notes = new ArrayList<>();
+        for (ParsedMarker marker : markers) {
+            Note note = new Note();
+            note.setVideo(video);
+            note.setUser(author);
+            note.setTimeStamp(marker.timeStampMs());
+            note.setNoteDuration(marker.durationMs());
+            note.setColor(marker.color());
+            note.setComment(marker.comment());
+            note.setStatus(Status.ACTIVE);
+            note.setPublished(true);
+            notes.add(note);
+        }
+
+        // save all of them
+        noteRepository.saveAll(notes);
+
+        return notes.size();
+    }
+
+
+    @Override
     public byte[] downloadNotes(UUID projectId, int versionId) {
         List<Note> notes = noteRepository.findExportableNotes(
         projectId,

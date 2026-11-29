@@ -64,10 +64,12 @@ public class SecurityConfig {
                 
                 // Exports
                 .requestMatchers(HttpMethod.GET, "/api/projects/*/versions/*/markers/download").hasRole("EDITOR")
+                // Imports
+                .requestMatchers(HttpMethod.POST, "/api/projects/*/versions/*/markers/import").hasRole("EDITOR")
 
                 // Projects
                 .requestMatchers(HttpMethod.POST, "/api/projects").hasRole("EDITOR")
-                .requestMatchers(HttpMethod.POST, "/api/projects/*/videos").hasRole("EDITOR")
+                .requestMatchers(HttpMethod.POST, "/api/projects/*/versions").hasRole("EDITOR")
                 .requestMatchers(HttpMethod.DELETE, "/api/projects/*").hasRole("EDITOR")
                 .requestMatchers(HttpMethod.GET, "/api/projects").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/projects/**").authenticated()
