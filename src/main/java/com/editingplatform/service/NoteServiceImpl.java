@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.editingplatform.dtos.NoteDTO;
 import com.editingplatform.model.User;
 import com.editingplatform.model.Video;
 import com.editingplatform.parser.EdlParser;
@@ -105,6 +106,31 @@ public class NoteServiceImpl implements NoteService{
         noteRepository.saveAll(notes);
 
         return notes.size();
+    }
+
+    @Override
+    public List<NoteDTO> getPublishedNotes(UUID projectId, int versionId) {
+        return noteRepository.findByVideoAndPublished(projectId, versionId, true)
+                .stream().map(this::toDTO).toList();
+    }
+
+    @Override
+    public List<NoteDTO> getUnpublishedNotes(UUID projectId, int versionId) {
+        return noteRepository.findDrafts(projectId, versionId, currentUser.user().getId())
+                .stream().map(this::toDTO).toList();
+    }
+
+    private NoteDTO toDTO(Note note) {
+        return new NoteDTO(note.getId(), note.getTimeStamp(), note.getNoteDuration(),
+                note.getColor(), note.getComment(), note.isPublished());
+    }
+
+    @Override
+    @Transactional
+    public int submitNotes(UUID projectId, int versionId) {
+        List<Note> drafts = noteRepository.findDrafts(projectId, versionId, currentUser.user().getId());
+        drafts.forEach(n -> n.setPublished(true));
+        return drafts.size(); // transactional saves the changes automatically
     }
 
 

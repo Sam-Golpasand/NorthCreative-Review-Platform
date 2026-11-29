@@ -1,8 +1,10 @@
 package com.editingplatform.controller;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.editingplatform.dtos.NoteDTO;
 import com.editingplatform.service.NoteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -47,5 +49,20 @@ public class NoteController {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("imported", imported));
+    }
+
+    @GetMapping("/projects/{projectId}/versions/{versionId}/notes/published")
+    public List<NoteDTO> getPublished(@PathVariable UUID projectId, @PathVariable int versionId) {
+        return noteService.getPublishedNotes(projectId, versionId);
+    }
+
+    @GetMapping("/projects/{projectId}/versions/{versionId}/notes/unpublished")
+    public List<NoteDTO> getUnpublished(@PathVariable UUID projectId, @PathVariable int versionId) {
+        return noteService.getUnpublishedNotes(projectId, versionId);
+    }
+
+    @PostMapping("/projects/{projectId}/versions/{versionId}/notes/submit")
+    public Map<String, Integer> submit(@PathVariable UUID projectId, @PathVariable int versionId) {
+        return Map.of("submitted", noteService.submitNotes(projectId, versionId));
     }
 }

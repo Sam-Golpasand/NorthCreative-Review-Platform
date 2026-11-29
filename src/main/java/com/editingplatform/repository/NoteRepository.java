@@ -25,4 +25,31 @@ public interface NoteRepository extends JpaRepository<Note, UUID> {
         @Param("versionId") int versionId,
         @Param("status") Status status
     );
+
+    @Query("""
+        SELECT n FROM Note n
+        WHERE n.video.project.id = :projectId
+            AND n.video.versionNo = :versionId
+            AND n.isPublished = :published
+        ORDER BY n.timeStamp ASC
+    """)
+    List<Note> findByVideoAndPublished(
+        @Param("projectId") UUID projectId,
+        @Param("versionId") int versionId,
+        @Param("published") boolean published
+    );
+
+    @Query("""
+        SELECT n FROM Note n
+        WHERE n.video.project.id = :projectId
+            AND n.video.versionNo = :versionId
+            AND n.isPublished = false
+            AND n.author.id = :authorId
+        ORDER BY n.timeStamp ASC
+    """)
+    List<Note> findDrafts(
+        @Param("projectId") UUID projectId,
+        @Param("versionId") int versionId,
+        @Param("authorId") UUID authorId
+    );
 }
