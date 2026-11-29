@@ -6,6 +6,7 @@ import { Field, FieldGroup } from './ui/field'
 import { Label } from './ui/label'
 import { Input } from './ui/input'
 import { createInvite } from '@/api/invite'
+import { getErrorMessage, showErrorToast } from '@/utils/toast'
 
 type InviteDialogProps = {
   projectId: string
@@ -32,6 +33,10 @@ export default function InviteDialog({ projectId }: InviteDialogProps) {
       setInviteLink(`${window.location.origin}/invite/${inviteId}`)
     } catch (err) {
       console.error("Failed to create invite:", err)
+      showErrorToast(
+        "Couldn't create invite",
+        getErrorMessage(err, "Please check the allowed uses and try again.")
+      )
     } finally {
       setCreatingInvite(false)
     }
@@ -54,6 +59,7 @@ export default function InviteDialog({ projectId }: InviteDialogProps) {
       setInviteCopied(true)
     } catch (err) {
       console.error("Failed to copy invite link:", err)
+      showErrorToast("Couldn't copy invite link", "Copy the link manually instead.")
     }
   }
 

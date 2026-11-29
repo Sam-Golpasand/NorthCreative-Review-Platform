@@ -12,6 +12,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useState } from "react"
 import type { Role } from "@/types/auth"
 import { getCurrentUser, login, signup } from "@/api/client"
+import { getErrorMessage, showErrorToast } from "@/utils/toast"
 
 const inputClasses =
   "h-9 w-full rounded-lg border border-brand-line bg-white px-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus-visible:border-brand-link focus-visible:ring-3 focus-visible:ring-brand-accent/40"
@@ -33,6 +34,12 @@ const segmentClasses =
     const form = e.currentTarget;
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
     const password = (form.elements.namedItem("password") as HTMLInputElement).value;
+    const confirmPassword = (form.elements.namedItem("confirmPassword") as HTMLInputElement).value;
+
+    if (password !== confirmPassword) {
+      showErrorToast("Account creation failed", "Passwords do not match.")
+      return
+    }
 
     try {
       await signup(email, password, role);
@@ -42,6 +49,10 @@ const segmentClasses =
       navigate(redirectTo)
     } catch (e) {
       console.error(e)
+      showErrorToast(
+        "Account creation failed",
+        getErrorMessage(e, "Please check your details and try again.")
+      )
     }
 
   }

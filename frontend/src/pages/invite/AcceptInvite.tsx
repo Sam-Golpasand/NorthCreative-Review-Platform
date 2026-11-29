@@ -15,6 +15,7 @@ import { getCurrentUser } from "@/api/client"
 import { acceptInvite, getInvite } from "@/api/invite"
 import type { User } from "@/types/auth"
 import type { Invite } from "@/types/invite"
+import { getErrorMessage, showErrorToast } from "@/utils/toast"
 
 const invitePath = (id: string) => `/invite/${id}`
 
@@ -42,7 +43,9 @@ export default function AcceptInvite() {
       .then((data) => setInvite(data))
       .catch((err) => {
         console.error("Failed to load invite:", err)
-        setError("This invite link is no longer valid.")
+        const message = "This invite link is no longer valid."
+        setError(message)
+        showErrorToast("Invite unavailable", message)
       })
   }, [user, id])
 
@@ -58,11 +61,12 @@ export default function AcceptInvite() {
       console.error("Failed to accept invite:", err)
       setAccepting(false)
 
-      if (axios.isAxiosError(err) && err.response?.status === 410) {
-        setError("This invite has already been used the maximum number of times.")
-      } else {
-        setError("Could not join this project. Please try again.")
-      }
+      const message =
+        axios.isAxiosError(err) && err.response?.status === 410
+          ? "This invite has already been used the maximum number of times."
+          : getErrorMessage(err, "Could not join this project. Please try again.")
+      setError(message)
+      showErrorToast("Couldn't accept invite", message)
     }
   }
 

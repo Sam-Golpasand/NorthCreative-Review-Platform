@@ -1,36 +1,54 @@
-import { ArrowRight, Play } from "lucide-react"
+import { ArrowRight, Film } from "lucide-react"
 import { Link } from "react-router-dom"
 import { Separator } from "./ui/separator"
 import { Card } from "./ui/card"
 import type { Project } from "@/types/project"
 
 export function ProjectCard({ project }: { project: Project }) {
+  const hasVideo = project.latestVersion !== null
+
   return (
-    <Card className="mx-auto w-full max-w-sm gap-0 overflow-hidden rounded-2xl py-0">
-      <div className="p-3">
-        <div className="relative aspect-16/10 w-full overflow-hidden rounded-xl bg-muted">
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="flex size-14 items-center justify-center rounded-full bg-brand-accent text-white shadow-lg">
-              <Play className="ml-1 size-6 fill-current" />
-            </div>
+    <Card className="group w-full gap-0 overflow-hidden rounded-2xl border-brand-line py-0 transition-shadow hover:shadow-md">
+      <div className="p-5">
+        <div className="flex items-start gap-4">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-accent">
+            <Film className="size-5" />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h3
+              className="truncate text-base font-semibold text-brand"
+              title={project.title}
+            >
+              {project.title}
+            </h3>
+
+            <p className="mt-1 text-xs text-brand-muted">
+              {hasVideo
+                ? `Current version: ${project.latestVersion}`
+                : "No video uploaded yet"}
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 px-4 pt-1">
-        <h3 className="text-lg font-bold text-foreground">{project.title}</h3>
-        <p className="text-sm text-muted-foreground" />
-      </div>
+      <Separator className="bg-brand-line" />
 
-      <Separator className="my-3" />
+      <div className="flex items-center justify-between px-5 py-3">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-muted">
+          <span
+            aria-hidden="true"
+            className={`size-1.5 rounded-full ${hasVideo ? "bg-green-600" : "bg-brand-line"}`}
+          />
+          {hasVideo ? "Ready for review" : "Awaiting upload"}
+        </span>
 
-      <div className="flex items-center justify-end px-4 pb-4">
         <Link
           to={`/projects/${project.id}`}
-          className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand-link hover:text-brand"
+          className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand-link transition-colors hover:text-brand"
         >
           Open project
-          <ArrowRight className="size-4" />
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
     </Card>

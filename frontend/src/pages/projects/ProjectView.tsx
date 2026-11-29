@@ -6,6 +6,7 @@ import ProjectEditor from './ProjectEditor'
 import ProjectCustomer from './ProjectCustomer'
 import { getProjectDetails } from '@/api/project'
 import type { Project } from '@/types/project'
+import { getErrorMessage, showErrorToast } from "@/utils/toast"
 
 export default function ProjectView() {
   const [user, setUser] = useState<User | null>(null)
@@ -27,7 +28,13 @@ export default function ProjectView() {
 
     getProjectDetails(projectId)
       .then((data) => setProject(data))
-      .catch((err) => console.error('Failed to load project:', err))
+      .catch((err: unknown) => {
+        console.error('Failed to load project:', err)
+        showErrorToast(
+          "Couldn't load project",
+          getErrorMessage(err, "Please try again.")
+        )
+      })
   }, [user, projectId])
 
   if (loading) return <h2>Loading…</h2>
