@@ -1,4 +1,4 @@
-package com.editingplatform.service;
+    package com.editingplatform.service;
 
 import com.editingplatform.model.Role;
 import com.editingplatform.model.User;
@@ -6,7 +6,12 @@ import com.editingplatform.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 import java.util.UUID;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -162,6 +167,88 @@ class UserServiceImplTest {
 
         assertEquals("User not found", exception.getMessage());
         verify(userRepository, never()).deleteById(any(UUID.class));
+    }
+
+
+    @Test
+    void createUserHashesPasswordBeforeSaving() {
+        User user = validUser(Role.EDITOR);
+        String originalPassword = user.getPassword();
+
+        PasswordEncoder passwordEncoder =
+                PasswordEncoderFactories.createDelegatingPasswordEncoder();
+
+        when(userRepository.save(user)).thenAnswer(invocation -> {
+            User savedUser = invocation.getArgument(0);
+
+            assertNotEquals(originalPassword,
+                    savedUser.getPassword());
+
+            assertTrue(passwordEncoder.matches(
+                    originalPassword,
+                    savedUser.getPassword()));
+
+            return savedUser;
+        });
+
+        userService.createUser(user);
+
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void changePasswordHashesAndSavesNewPassword() {
+        User user = validUser(Role.EDITOR);
+        String email = user.getEmail();
+        String newPassword = "newPassword456";
+
+        PasswordEncoder passwordEncoder =
+                PasswordEncoderFactories.createDelegatingPasswordEncoder();
+
+        user.setPassword(passwordEncoder.encode(
+                user.getPassword()));
+
+        String oldPasswordHash = user.getPassword();
+
+        when(userRepository.findByEmail(email))
+                .thenReturn(Optional.of(user));
+
+        when(userRepository.save(user)).thenAnswer(invocation -> {
+            User savedUser = invocation.getArgument(0);
+
+            assertNotEquals(newPassword,
+                    savedUser.getPassword());
+
+            assertNotEquals(oldPasswordHash,
+                    savedUser.getPassword());
+
+            assertTrue(passwordEncoder.matches(
+                    newPassword,
+                    savedUser.getPassword()));
+
+            return savedUser;
+        });
+
+        userService.changePassword(email, newPassword);
+
+        verify(userRepository).findByEmail(email);
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void changePasswordRejectsNonexistentUser() {
+        String email = "missing@example.com";
+
+        when(userRepository.findByEmail(email))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                NoSuchElementException.class,
+                () -> userService.changePassword(
+                        email, "newPassword456")
+        );
+
+        verify(userRepository, never()).save(any(User.class));
     }
 
 }

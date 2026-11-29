@@ -35,6 +35,7 @@ class VideoServiceImplTest {
     @Mock private VideoRepository videoRepository;
     @Mock private FileStorageService fileStorageService;
     @Mock private VideoCompressionService compressionService;
+    @Mock private CompressedVideo compressedVideo;
 
     @InjectMocks private VideoServiceImpl videoService;
 
@@ -125,7 +126,8 @@ class VideoServiceImplTest {
         when(projectRepository.getProjectForUser(projectId, userId))
                 .thenReturn(Optional.of(new ProjectSummaryDTO(projectId, "Film", null)));
 
-        when(fileStorageService.store(validFile)).thenReturn("filepath");
+        when(compressionService.compress(validFile)).thenReturn(compressedVideo);
+        when(fileStorageService.store(compressedVideo)).thenReturn("filepath");
 
         UUID savedId = UUID.randomUUID();
         LocalDateTime savedTime = LocalDateTime.of(2026, 11, 16, 12, 0);
@@ -154,7 +156,8 @@ class VideoServiceImplTest {
                 "file", "video.mp4", "video/mp4", mp4Bytes);
         when(projectRepository.getProjectForUser(projectId, userId))           // Latest version = 3
                 .thenReturn(Optional.of(new ProjectSummaryDTO(projectId, "Film", 3)));
-        when(fileStorageService.store(validFile)).thenReturn("filepath");
+        when(compressionService.compress(validFile)).thenReturn(compressedVideo);
+        when(fileStorageService.store(compressedVideo)).thenReturn("filepath");
 
         Video savedVideo = mock(Video.class);
         when(savedVideo.getId()).thenReturn(UUID.randomUUID());
@@ -176,7 +179,8 @@ class VideoServiceImplTest {
                 "file", "video.mp4", "video/mp4", mp4Bytes);
         when(projectRepository.getProjectForUser(projectId, userId))
                 .thenReturn(Optional.of(new ProjectSummaryDTO(projectId, "Film", null)));
-        when(fileStorageService.store(validFile)).thenThrow(new IOException("Disk full"));
+        when(compressionService.compress(validFile)).thenReturn(compressedVideo);
+        when(fileStorageService.store(compressedVideo)).thenThrow(new IOException("Disk full"));
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
@@ -194,7 +198,8 @@ class VideoServiceImplTest {
                 "file", "video.mp4", "video/mp4", mp4Bytes);
         when(projectRepository.getProjectForUser(projectId, userId))
                 .thenReturn(Optional.of(new ProjectSummaryDTO(projectId, "Film", 1)));
-        when(fileStorageService.store(validFile)).thenReturn("filepath");
+        when(compressionService.compress(validFile)).thenReturn(compressedVideo);
+        when(fileStorageService.store(compressedVideo)).thenReturn("filepath");
         when(videoRepository.save(any(Video.class)))
                 .thenThrow(new DataIntegrityViolationException("duplicate"));
 
@@ -212,7 +217,8 @@ class VideoServiceImplTest {
                 "file", "video.mp4", "video/mp4", mp4Bytes);
         when(projectRepository.getProjectForUser(projectId, userId))
                 .thenReturn(Optional.of(new ProjectSummaryDTO(projectId, "Film", 1)));
-        when(fileStorageService.store(validFile)).thenReturn("filepath");
+        when(compressionService.compress(validFile)).thenReturn(compressedVideo);
+        when(fileStorageService.store(compressedVideo)).thenReturn("filepath");
         when(videoRepository.save(any(Video.class)))
                 .thenThrow(new IllegalStateException("boom"));
 
@@ -229,7 +235,8 @@ class VideoServiceImplTest {
                 "file", "video.mp4", "video/mp4", mp4Bytes);
         when(projectRepository.getProjectForUser(projectId, userId))
                 .thenReturn(Optional.of(new ProjectSummaryDTO(projectId, "Film", 1)));
-        when(fileStorageService.store(validFile)).thenReturn("filepath");
+        when(compressionService.compress(validFile)).thenReturn(compressedVideo);
+        when(fileStorageService.store(compressedVideo)).thenReturn("filepath");
         when(videoRepository.save(any(Video.class)))
                 .thenThrow(new DataIntegrityViolationException("duplicate"));
         doThrow(new IOException("cannot delete"))
