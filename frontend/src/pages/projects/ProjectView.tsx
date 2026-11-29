@@ -21,6 +21,7 @@ export default function ProjectView() {
       .then((data) => setUser(data))
       .catch(() => setUser(null))
       .finally(() => setLoading(false))
+      
   }, [])
 
   useEffect(() => {
