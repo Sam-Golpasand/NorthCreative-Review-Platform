@@ -38,7 +38,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { uploadVideo } from "@/api/project"
-import VideoNotes from "@/components/VideoNotes"
+import VideoPlayer from "@/components/VideoPlayer"
 import ProjectMembers from "@/components/ProjectMembers"
 import type { ProjectViewProps } from "@/types/project"
 import { getErrorMessage, showErrorToast } from "@/utils/toast"
@@ -277,7 +277,7 @@ export default function ProjectEditor(project: ProjectViewProps) {
           <section className="min-w-0 space-y-4">
 
             {hasVideo ? (
-                <VideoNotes projectId={project.id} versionNo={latestVersion} />
+                <VideoPlayer projectId={project.id} versionNo={latestVersion} />
             ) : (
               <Empty className="min-h-100 border">
                 <EmptyHeader>

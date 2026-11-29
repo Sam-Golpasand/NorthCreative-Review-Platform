@@ -1,22 +1,12 @@
 import { useEffect, useRef, useState } from "react"
 import {Clock3, MessageSquare, Plus, Trash2} from "lucide-react"
 
-import { createNote, getNotesForProject } from "@/api/notes"
+import { createNote, getNotesForProject, deleteNotes } from "@/api/notes"
 import { Button } from "@/components/ui/button"
-import type { Note } from "@/types/note"
+import { type Note, type VideoPlayerProps, NOTE_COLORS } from "@/types/note"
+import {isAxiosError} from "axios";
 
-type VideoNotesProps = {
-  projectId: string
-  versionNo: number
-}
 
-const NOTE_COLORS = [
-    { name: "Purple", value: "#4f46e5" },
-    { name: "Blue", value: "#2563eb" },
-    { name: "Green", value: "#16a34a" },
-    { name: "Orange", value: "#ea580c" },
-    { name: "Red", value: "#dc2626" },
-]
 
 function formatTime(seconds: number) {
   const value = Math.max(0, Math.floor(seconds))
@@ -24,10 +14,10 @@ function formatTime(seconds: number) {
   return `${minutes}:${String(value % 60).padStart(2, "0")}`
 }
 
-export default function VideoNotes({
+export default function VideoPlayer({
                                      projectId,
                                      versionNo,
-                                   }: VideoNotesProps) {
+                                   }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
 
   const [text, setText] = useState("")
@@ -84,34 +74,32 @@ export default function VideoNotes({
         setError(null)
 
         try {
-            const response = await fetch(
-                `/api/projects/${projectId}/versions/${versionNo}/notes/${noteId}`,
-                {
-                    method: "DELETE",
-                    credentials: "include",
-                },
+            await deleteNotes(projectId, versionNo, noteId)
+
+            setNotes((previous) =>
+                previous.filter((note) => note.id !== noteId),
             )
 
-            if (!response.ok) {
-                throw new Error(
-                    response.status === 403
-                        ? "You can only delete your own notes."
-                        : "Could not delete the note. Please try again.",
-                )
-            }
-
-            setNotes((previous) => previous.filter((note) => note.id !== noteId))
             setHoveredNote((previous) =>
                 previous?.id === noteId ? null : previous,
             )
         } catch (error) {
-            setError(
-                error instanceof Error ? error.message : "Could not delete the note.",
-            )
+            if (isAxiosError(error)) {
+                if (error.response?.status === 403) {
+                    setError("You can only delete your own notes.")
+                } else if (error.response?.status === 404) {
+                    setError("This note no longer exists.")
+                } else {
+                    setError("Could not delete the note. Please try again.")
+                }
+            } else {
+                setError("An unexpected error occurred.")
+            }
         } finally {
             setDeletingId(null)
         }
-    }
+  }
+
 
   async function saveNote() {
     if (!videoRef.current || !text.trim() || saving) return
@@ -356,7 +344,7 @@ export default function VideoNotes({
           {formatTime(note.timeStamp)}
         </span>
 
-        <span className="mt-1 block whitespace-pre-wrap break-words text-sm leading-relaxed text-brand">
+        <span className="mt-1 block whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-brand">
           {note.comment}
         </span>
       </span>
