@@ -1,6 +1,8 @@
 
 package com.editingplatform.service;
 
+import com.editingplatform.repository.ProjectRepository;
+import com.editingplatform.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -44,7 +46,7 @@ class NoteServiceTest {
 
         // We create a mock class
         NoteRepository noteRepository = mock(NoteRepository.class);
-        NoteServiceImpl noteDownloadService = new NoteServiceImpl(noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class));
+        NoteServiceImpl noteDownloadService = new NoteServiceImpl(noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         // The test note
         UUID projectId = UUID.randomUUID();
@@ -78,7 +80,7 @@ class NoteServiceTest {
     void downloadNotesShouldHandleEmptyList() {
 
         NoteRepository noteRepository = mock(NoteRepository.class);
-        NoteServiceImpl service = new NoteServiceImpl(noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class));
+        NoteServiceImpl service = new NoteServiceImpl(noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -103,7 +105,7 @@ class NoteServiceTest {
         VideoRepository videoRepository = mock(VideoRepository.class);
         CurrentUser currentUser = mock(CurrentUser.class);
         EdlParser edlParser = mock(EdlParser.class);
-        NoteServiceImpl service = new NoteServiceImpl(noteRepository, videoRepository, currentUser, edlParser, mock(XmlParser.class));
+        NoteServiceImpl service = new NoteServiceImpl(noteRepository, videoRepository, currentUser, edlParser, mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -151,7 +153,7 @@ class NoteServiceTest {
         VideoRepository videoRepository = mock(VideoRepository.class);
         CurrentUser currentUser = mock(CurrentUser.class);
         EdlParser edlParser = mock(EdlParser.class);
-        NoteServiceImpl service = new NoteServiceImpl(noteRepository, videoRepository, currentUser, edlParser, mock(XmlParser.class));
+        NoteServiceImpl service = new NoteServiceImpl(noteRepository, videoRepository, currentUser, edlParser, mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -178,7 +180,7 @@ class NoteServiceTest {
 
         NoteRepository noteRepository = mock(NoteRepository.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class));
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         MockMultipartFile file = new MockMultipartFile(
                 "file", "Timeline 1.edl", "text/plain", new byte[0]
@@ -196,7 +198,7 @@ class NoteServiceTest {
 
         NoteRepository noteRepository = mock(NoteRepository.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class));
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         MockMultipartFile file = new MockMultipartFile(
                 "file", "notes.txt", "text/plain", "hello".getBytes(StandardCharsets.UTF_8)
@@ -215,7 +217,7 @@ class NoteServiceTest {
         NoteRepository noteRepository = mock(NoteRepository.class);
         EdlParser edlParser = mock(EdlParser.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), edlParser, mock(XmlParser.class));
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), edlParser, mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         MockMultipartFile file = new MockMultipartFile(
                 "file", "Timeline 1.edl", "text/plain", "garbage".getBytes(StandardCharsets.UTF_8)
@@ -241,7 +243,7 @@ class NoteServiceTest {
         CurrentUser currentUser = mock(CurrentUser.class);
         EdlParser edlParser = mock(EdlParser.class);
         XmlParser xmlParser = mock(XmlParser.class);
-        NoteServiceImpl service = new NoteServiceImpl(noteRepository, videoRepository, currentUser, edlParser, xmlParser);
+        NoteServiceImpl service = new NoteServiceImpl(noteRepository, videoRepository, currentUser, edlParser, xmlParser, mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -294,7 +296,7 @@ class NoteServiceTest {
         CurrentUser currentUser = mock(CurrentUser.class);
         XmlParser xmlParser = mock(XmlParser.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, videoRepository, currentUser, mock(EdlParser.class), xmlParser);
+                noteRepository, videoRepository, currentUser, mock(EdlParser.class), xmlParser, mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -320,7 +322,7 @@ class NoteServiceTest {
         VideoRepository videoRepository = mock(VideoRepository.class);
         XmlParser xmlParser = mock(XmlParser.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, videoRepository, mock(CurrentUser.class), mock(EdlParser.class), xmlParser);
+                noteRepository, videoRepository, mock(CurrentUser.class), mock(EdlParser.class), xmlParser, mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -347,7 +349,7 @@ class NoteServiceTest {
 
         NoteRepository noteRepository = mock(NoteRepository.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class));
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         MockMultipartFile file = new MockMultipartFile(
                 "file", "markers.fcpxml", "application/xml", new byte[0]
@@ -366,7 +368,7 @@ class NoteServiceTest {
         NoteRepository noteRepository = mock(NoteRepository.class);
         XmlParser xmlParser = mock(XmlParser.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), xmlParser);
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), xmlParser, mock(ProjectRepository.class), mock(UserRepository.class));
 
         MockMultipartFile file = new MockMultipartFile(
                 "file", "markers.fcpxml", "application/xml", "garbage".getBytes(StandardCharsets.UTF_8)

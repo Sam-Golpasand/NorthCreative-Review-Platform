@@ -8,11 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.editingplatform.dtos.NoteDTO;
 import com.editingplatform.model.User;
 import com.editingplatform.model.Video;
 import com.editingplatform.parser.EdlParser;
 import com.editingplatform.parser.ParsedMarker;
 import com.editingplatform.parser.XmlParser;
+import com.editingplatform.repository.ProjectRepository;
+import com.editingplatform.repository.UserRepository;
 import com.editingplatform.repository.VideoRepository;
 import com.editingplatform.security.CurrentUser;
 import org.springframework.http.HttpStatus;
@@ -22,6 +25,7 @@ import com.editingplatform.model.Note;
 import com.editingplatform.model.Status;
 import com.editingplatform.repository.NoteRepository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -31,16 +35,21 @@ public class NoteServiceImpl implements NoteService{
 
     private final NoteRepository noteRepository;
     private final VideoRepository videoRepository;
+    private final ProjectRepository projectRepository;
+    private final UserRepository userRepository;
+
     private final CurrentUser currentUser;
     private final EdlParser edlParser;
     private final XmlParser xmlParser;
 
-    public NoteServiceImpl(NoteRepository noteRepository, VideoRepository videoRepository, CurrentUser currentUser, EdlParser edlParser, XmlParser xmlParser) {
+    public NoteServiceImpl(NoteRepository noteRepository, VideoRepository videoRepository, CurrentUser currentUser, EdlParser edlParser, XmlParser xmlParser, ProjectRepository projectRepository, UserRepository userRepository) {
         this.noteRepository = noteRepository;
         this.videoRepository = videoRepository;
         this.currentUser = currentUser;
         this.edlParser = edlParser;
         this.xmlParser = xmlParser;
+        this.projectRepository = projectRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -107,8 +116,87 @@ public class NoteServiceImpl implements NoteService{
         return notes.size();
     }
 
+    public void createNote(UUID projectId,
+                           int versionNo,
+                           UUID userId,
+                           NoteDTO request) {
 
-    @Override
+        projectRepository.getProjectForUser(projectId, userId).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Project not found"));
+
+        if (request.comment() == null || request.comment().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Comment cannot be empty");
+        }
+
+        Video video = videoRepository
+                .findByProject_IdAndVersionNo(projectId, versionNo)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Video not found"));
+
+        User author = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
+
+        Note note = new Note();
+        note.setVideo(video);
+        note.setUser(author);
+        note.setComment(request.comment().trim());
+        note.setColor(request.color());
+        note.setStatus(Status.ACTIVE);
+        note.setTimeStamp(Math.round(request.timeStamp() * 1000));
+        note.setPublished(true);
+
+        noteRepository.save(note);
+    }
+
+    public void deleteNote(
+            UUID projectId,
+            int versionNo,
+            UUID userId,
+            UUID noteId
+    ) {
+
+        projectRepository.getProjectForUser(projectId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Project not found"));
+
+        Note note = noteRepository.findById(noteId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Note not found"));
+
+        if (!note.getVideo().getProject().getId().equals(projectId)
+                || note.getVideo().getVersionNo() != versionNo) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Note not found");
+        }
+
+        if (!note.getUser().getId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Only the author can delete this note");
+        }
+
+        noteRepository.deleteById(noteId);
+    }
+
+    public List<NoteDTO> getNotes(
+            @PathVariable UUID projectId,
+            @PathVariable int versionNo
+    ) {
+
+        return noteRepository
+                .findExportableNotes(projectId, versionNo, Status.ACTIVE)
+                .stream()
+                .map(note -> new NoteDTO(
+                        note.getId(),
+                        note.getComment(),
+                        note.getTimeStamp(),
+                        note.getColor()
+                ))
+                .toList();
+    }
+
+        @Override
     public byte[] downloadNotes(UUID projectId, int versionId) {
         List<Note> notes = noteRepository.findExportableNotes(
         projectId,
@@ -123,18 +211,6 @@ public class NoteServiceImpl implements NoteService{
         byte[] blob = xml.getBytes(StandardCharsets.UTF_8);
         
         return blob;
-    }
-    
-    // TODO also remove this after.
-    private Note createDummyNote(long timestampMs, long durationMs, String comment, String color) {
-        Note note = new Note();
-        note.setTimeStamp(timestampMs);
-        note.setNoteDuration(durationMs);
-        note.setComment(comment);
-        note.setColor(color);
-        note.setStatus(Status.ACTIVE);
-        note.setPublished(true);
-        return note;
     }
     
     private String msToString(long ms) {

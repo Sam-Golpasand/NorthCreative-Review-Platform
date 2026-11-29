@@ -74,6 +74,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/projects").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/projects/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/projects/*/versions/*/notes").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/projects/*/versions/*/notes/*").authenticated()
 
 
                 // Invites

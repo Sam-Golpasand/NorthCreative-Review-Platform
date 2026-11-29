@@ -1,4 +1,4 @@
-import { ArrowLeft, InfoIcon, Upload } from "lucide-react"
+import { ArrowLeft, Upload } from "lucide-react"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -28,7 +28,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { uploadVideo } from "@/api/project"
-import FakeVideo from "@/components/FakeVideo"
+import VideoNotes from "@/components/VideoNotes"
 import ProjectMembers from "../../components/ProjectMembers"
 import type { ProjectViewProps } from "@/types/project"
 
@@ -164,7 +164,7 @@ export default function ProjectEditor(project: ProjectViewProps) {
           <section className="min-w-0 space-y-4">
 
             {hasVideo ? (
-              <FakeVideo projectId={project.id} versionNo={latestVersion} />
+                <VideoNotes projectId={project.id} versionNo={latestVersion} />
             ) : (
               <Empty className="min-h-100 border">
                 <EmptyHeader>
