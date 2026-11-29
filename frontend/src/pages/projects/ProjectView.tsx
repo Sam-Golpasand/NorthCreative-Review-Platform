@@ -16,6 +16,8 @@ import type {
   ProjectMember,
 } from "@/types/project"
 
+import { getErrorMessage, showErrorToast } from "@/utils/toast"
+
 export default function ProjectView() {
 
   const [user, setUser] = useState<User | null>(null)
@@ -39,6 +41,7 @@ export default function ProjectView() {
       .then((data) => setUser(data))
       .catch(() => setUser(null))
       .finally(() => setLoading(false))
+      
   }, [])
 
   useEffect(() => {
@@ -60,11 +63,15 @@ export default function ProjectView() {
         setProject(projectData)
         setMembers(membersData)
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         if (cancelled) return
 
         console.error("Failed to load project:", err)
         setProjectError(true)
+        showErrorToast(
+          "Couldn't load project",
+          getErrorMessage(err, "Please try again.")
+        )
       })
       .finally(() => {
         if (!cancelled) setProjectLoading(false)
@@ -73,7 +80,6 @@ export default function ProjectView() {
     return () => {
       cancelled = true
     }
-
   }, [user, projectId])
 
   if (loading) return <h2>Loading...</h2>

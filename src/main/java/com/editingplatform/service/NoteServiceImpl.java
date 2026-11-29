@@ -195,8 +195,33 @@ public class NoteServiceImpl implements NoteService{
                 ))
                 .toList();
     }
+    @Override
+    public List<NoteDTO> getPublishedNotes(UUID projectId, int versionId) {
+        return noteRepository.findByVideoAndPublished(projectId, versionId, true)
+                .stream().map(this::toDTO).toList();
+    }
 
-        @Override
+    @Override
+    public List<NoteDTO> getUnpublishedNotes(UUID projectId, int versionId) {
+        return noteRepository.findDrafts(projectId, versionId, currentUser.user().getId())
+                .stream().map(this::toDTO).toList();
+    }
+
+    private NoteDTO toDTO(Note note) {
+        return new NoteDTO(note.getId(), note.getTimeStamp(), note.getNoteDuration(),
+                note.getColor(), note.getComment(), note.isPublished());
+    }
+
+    @Override
+    @Transactional
+    public int submitNotes(UUID projectId, int versionId) {
+        List<Note> drafts = noteRepository.findDrafts(projectId, versionId, currentUser.user().getId());
+        drafts.forEach(n -> n.setPublished(true));
+        return drafts.size(); // transactional saves the changes automatically
+    }
+
+
+    @Override
     public byte[] downloadNotes(UUID projectId, int versionId) {
         List<Note> notes = noteRepository.findExportableNotes(
         projectId,
@@ -212,7 +237,7 @@ public class NoteServiceImpl implements NoteService{
         
         return blob;
     }
-    
+
     private String msToString(long ms) {
     
         long seconds = ms / 1000; 

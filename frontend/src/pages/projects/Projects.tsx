@@ -12,50 +12,81 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import type { Project } from "@/types/project";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, FolderPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Field, FieldGroup } from "@/components/ui/field"
 import { useNavigate } from "react-router-dom";
+import { getErrorMessage, showErrorToast } from "@/utils/toast";
 
 export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([])
   const navigate = useNavigate()
 
   useEffect(() => {
-    (async () => {
-    setProjects(await fetchProjects())
-    })()
-    console.log("we are here")
+    fetchProjects()
+      .then(projects => setProjects(projects))
+      .catch((error: unknown) => {
+        console.error("Failed to load projects:", error)
+        showErrorToast(
+          "Couldn't load projects",
+          getErrorMessage(error, "Please try again.")
+        )
+      })
   }, [])
 
   async function handleProjectCreate(e: any) {
     e.preventDefault()
 
-    console.log("we are here in the create projet")
+    const title = (e.currentTarget.elements.namedItem("projectname") as HTMLInputElement).value
+    if (!title.trim()) {
+      showErrorToast("Project name is required", "Enter a name before creating the project.")
+      return
+    }
+    if (title.trim().length > 255) {
+      showErrorToast("Project name is too long", "Use a name with 255 characters or fewer.")
+      return
+    }
+
     try {
-      const form = e.currentTarget
-        const project: Project = await createProject((form.elements.namedItem("projectname") as HTMLInputElement).value)
+      const project: Project = await createProject(title)
 
     navigate(`/projects/${project.id}`)
-    } catch (e) {
+    } catch (e: unknown) {
       console.error(e)
+      showErrorToast(
+        "Couldn't create project",
+        getErrorMessage(e, "Please check the project name and try again.")
+      )
     }
   }
 
   return (
-    <>
-      <div>
+    <div className="p-4 sm:p-6">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold text-brand">Your projects</h2>
+          <p className="mt-1 text-sm text-brand-muted">
+            Manage your video review projects.
+          </p>
+        </div>
         <Dialog>
-          <DialogTrigger render={<Button variant="outline">Create project</Button>} />
+          <DialogTrigger
+            render={
+              <Button className="bg-brand text-brand-accent hover:bg-brand-hover">
+                <FolderPlus />
+                Create project
+              </Button>
+            }
+          />
           <DialogContent className="sm:max-w-sm">
             <form onSubmit={handleProjectCreate} className="grid gap-4">
               <DialogHeader>
-                <DialogTitle>Create new Project!</DialogTitle>
+                <DialogTitle>Create new project</DialogTitle>
                 <DialogDescription>
-                  Here you can create a project where you can upload a video to get it reviewed by a customer!
+                  Create a project to upload a video for customer review.
                 </DialogDescription>
               </DialogHeader>
               <FieldGroup>
@@ -66,14 +97,14 @@ export default function Projects() {
               </FieldGroup>
               <DialogFooter>
                 <DialogClose render={<Button variant="outline">Cancel</Button>} />
-                <Button type="submit">Create Project</Button>
+                <Button type="submit">Create project</Button>
               </DialogFooter>
             </form>
           </DialogContent>
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 m-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {projects.length === 0 ? (
           <Empty className="min-h-100 border">
             <EmptyHeader>
@@ -92,6 +123,6 @@ export default function Projects() {
           ))
         )}
       </div>
-    </>
+    </div>
   )
 }

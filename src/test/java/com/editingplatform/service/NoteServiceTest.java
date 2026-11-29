@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 import java.nio.charset.StandardCharsets;
 
+import com.editingplatform.dtos.NoteDTO;
 import com.editingplatform.model.Note;
 import com.editingplatform.model.Status;
 import com.editingplatform.repository.NoteRepository;
@@ -382,5 +383,117 @@ class NoteServiceTest {
 
         assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
         verify(noteRepository, never()).saveAll(anyList());
+    }
+
+    // Helper for the publish tests
+    private Note note(long timeStamp, String comment, boolean published) {
+        Note note = new Note();
+        note.setTimeStamp(timeStamp);
+        note.setNoteDuration(500f);
+        note.setColor("red");
+        note.setComment(comment);
+        note.setStatus(Status.ACTIVE);
+        note.setPublished(published);
+        return note;
+    }
+
+    @Test
+    void getPublishedNotesReturnsNotesAsDTOs() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        NoteServiceImpl service = new NoteServiceImpl(
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class));
+
+        UUID projectId = UUID.randomUUID();
+        int versionId = 1;
+
+        when(noteRepository.findByVideoAndPublished(projectId, versionId, true))
+                .thenReturn(List.of(note(1000, "first", true), note(2000, "second", true)));
+
+        List<NoteDTO> result = service.getPublishedNotes(projectId, versionId);
+
+        assertEquals(2, result.size());
+        assertEquals(1000, result.get(0).timeStamp());
+        assertEquals(500f, result.get(0).noteDuration(), 0.01f);
+        assertEquals("red", result.get(0).color());
+        assertEquals("first", result.get(0).comment());
+        assertTrue(result.get(0).published());
+        assertEquals("second", result.get(1).comment());
+    }
+
+    @Test
+    void getUnpublishedNotesOnlyAsksForCurrentUsersDrafts() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        CurrentUser currentUser = mock(CurrentUser.class);
+        NoteServiceImpl service = new NoteServiceImpl(
+                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class));
+
+        UUID projectId = UUID.randomUUID();
+        int versionId = 1;
+        UUID userId = UUID.randomUUID();
+
+        // User has no setId, so we mock it to control the id
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(userId);
+        when(currentUser.user()).thenReturn(user);
+        when(noteRepository.findDrafts(projectId, versionId, userId))
+                .thenReturn(List.of(note(1000, "draft", false)));
+
+        List<NoteDTO> result = service.getUnpublishedNotes(projectId, versionId);
+
+        // The repository was asked for the current user's drafts
+        verify(noteRepository).findDrafts(projectId, versionId, userId);
+        assertEquals(1, result.size());
+        assertEquals("draft", result.get(0).comment());
+        assertFalse(result.get(0).published());
+    }
+
+    @Test
+    void submitNotesPublishesAllDrafts() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        CurrentUser currentUser = mock(CurrentUser.class);
+        NoteServiceImpl service = new NoteServiceImpl(
+                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class));
+
+        UUID projectId = UUID.randomUUID();
+        int versionId = 1;
+        UUID userId = UUID.randomUUID();
+
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(userId);
+        when(currentUser.user()).thenReturn(user);
+
+        Note draft1 = note(1000, "first", false);
+        Note draft2 = note(2000, "second", false);
+        when(noteRepository.findDrafts(projectId, versionId, userId))
+                .thenReturn(List.of(draft1, draft2));
+
+        int submitted = service.submitNotes(projectId, versionId);
+
+        assertEquals(2, submitted);
+        assertTrue(draft1.isPublished());
+        assertTrue(draft2.isPublished());
+    }
+
+    @Test
+    void submitNotesReturnsZeroWhenNoDrafts() {
+
+        NoteRepository noteRepository = mock(NoteRepository.class);
+        CurrentUser currentUser = mock(CurrentUser.class);
+        NoteServiceImpl service = new NoteServiceImpl(
+                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class));
+
+        UUID projectId = UUID.randomUUID();
+        int versionId = 1;
+        UUID userId = UUID.randomUUID();
+
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(userId);
+        when(currentUser.user()).thenReturn(user);
+        when(noteRepository.findDrafts(projectId, versionId, userId)).thenReturn(List.of());
+
+        assertEquals(0, service.submitNotes(projectId, versionId));
     }
 }

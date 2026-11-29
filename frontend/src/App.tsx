@@ -69,9 +69,7 @@ function App() {
           <Route path="/" element={<Navigate to="/auth/login" />} />
           <Route path="/invite/:id" element={<AcceptInvite />} />
           <Route path="/export-test" element={<Export />} />
-        </Route>
-
-      
+        </Route> 
         <Route path="*" element={<NotFound404 />} />
       </Routes>
     </BrowserRouter>

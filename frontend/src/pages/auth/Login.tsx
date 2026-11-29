@@ -1,5 +1,6 @@
 import { Button } from "../../components/ui/button"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import axios from "axios"
 import {
   Card,
   CardContent,
@@ -9,6 +10,7 @@ import {
   CardTitle,
 } from "../../components/ui/card"
 import { login, getCurrentUser } from "../../api/client";
+import { getErrorMessage, showErrorToast } from "@/utils/toast"
 
 const inputClasses =
   "h-9 w-full rounded-lg border border-brand-line bg-white px-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus-visible:border-brand-link focus-visible:ring-3 focus-visible:ring-brand-accent/40"
@@ -33,6 +35,11 @@ const inputClasses =
         navigate(redirectTo);
       } catch (error) {
         console.error("Login failed:", error);
+        const description =
+          axios.isAxiosError(error) && error.response?.status === 401
+            ? "Incorrect email or password."
+            : getErrorMessage(error, "Please try again.")
+        showErrorToast("Sign in failed", description)
       }
     }
 
