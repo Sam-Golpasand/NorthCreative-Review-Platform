@@ -5,7 +5,7 @@ import java.util.UUID;
 public record NoteDTO(
         UUID id,
         String comment,
-        long timeStamp,
+        double timeStamp,
         float noteDuration,
         String color,
         boolean published

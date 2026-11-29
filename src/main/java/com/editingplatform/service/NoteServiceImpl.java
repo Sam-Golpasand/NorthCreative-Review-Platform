@@ -179,22 +179,15 @@ public class NoteServiceImpl implements NoteService{
         noteRepository.deleteById(noteId);
     }
 
-    public List<NoteDTO> getNotes(
-            @PathVariable UUID projectId,
-            @PathVariable int versionNo
-    ) {
-
+    @Override
+    public List<NoteDTO> getNotes(UUID projectId, int versionNo) {
         return noteRepository
                 .findExportableNotes(projectId, versionNo, Status.ACTIVE)
                 .stream()
-                .map(note -> new NoteDTO(
-                        note.getId(),
-                        note.getComment(),
-                        note.getTimeStamp(),
-                        note.getColor()
-                ))
+                .map(this::toDTO)
                 .toList();
     }
+
     @Override
     public List<NoteDTO> getPublishedNotes(UUID projectId, int versionId) {
         return noteRepository.findByVideoAndPublished(projectId, versionId, true)
@@ -208,8 +201,7 @@ public class NoteServiceImpl implements NoteService{
     }
 
     private NoteDTO toDTO(Note note) {
-        return new NoteDTO(note.getId(), note.getTimeStamp(), note.getNoteDuration(),
-                note.getColor(), note.getComment(), note.isPublished());
+        return new NoteDTO(note.getId(), note.getComment(), note.getTimeStamp(), note.getNoteDuration(), note.getColor(), note.isPublished());
     }
 
     @Override
@@ -334,7 +326,7 @@ public class NoteServiceImpl implements NoteService{
                 String currentTimestamp = msToString(note.getTimeStamp());
                 
                 writer.print(index + "  AX       V     C        00:00:00:00 00:00:00:01 " + currentTimestamp + ":00 " + msToString(note.getTimeStamp() + durationMs) + ":01\n");
-                writer.print("* LOC: " + currentTimestamp + ":00 " + note.getColor().toUpperCase() + " " + note.getComment() + "\n \n");
+                writer.print("* LOC: " + currentTimestamp + ":00 " + note.getColor() + " " + note.getComment() + "\n \n");
             }
             
         } catch (Exception e) {

@@ -402,7 +402,7 @@ class NoteServiceTest {
 
         NoteRepository noteRepository = mock(NoteRepository.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class));
+                noteRepository, mock(VideoRepository.class), mock(CurrentUser.class), mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -427,7 +427,7 @@ class NoteServiceTest {
         NoteRepository noteRepository = mock(NoteRepository.class);
         CurrentUser currentUser = mock(CurrentUser.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class));
+                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -455,7 +455,7 @@ class NoteServiceTest {
         NoteRepository noteRepository = mock(NoteRepository.class);
         CurrentUser currentUser = mock(CurrentUser.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class));
+                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
@@ -483,7 +483,7 @@ class NoteServiceTest {
         NoteRepository noteRepository = mock(NoteRepository.class);
         CurrentUser currentUser = mock(CurrentUser.class);
         NoteServiceImpl service = new NoteServiceImpl(
-                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class));
+                noteRepository, mock(VideoRepository.class), currentUser, mock(EdlParser.class), mock(XmlParser.class), mock(ProjectRepository.class), mock(UserRepository.class));
 
         UUID projectId = UUID.randomUUID();
         int versionId = 1;
