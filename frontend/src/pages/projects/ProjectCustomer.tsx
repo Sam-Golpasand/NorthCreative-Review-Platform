@@ -1,9 +1,10 @@
-import type { Project } from "@/types/project"
+import type { ProjectViewProps } from "@/types/project"
 import { ArrowLeft } from "lucide-react"
 import { Link } from "react-router-dom"
+import ProjectMembers from "../../components/ProjectMembers"
 
-export default function ProjectCustomer(project: Project) {
-  return (
+export default function ProjectCustomer(project: ProjectViewProps) {
+    return (
     <main className="min-w-0 flex-1 bg-brand-canvas px-5 py-8 md:px-8">
       <div className="mx-auto max-w-7xl">
 
@@ -66,7 +67,7 @@ export default function ProjectCustomer(project: Project) {
 
             
             </div>
-
+          <ProjectMembers members={project.members} />
         </section>
 
         {/* Right column */}

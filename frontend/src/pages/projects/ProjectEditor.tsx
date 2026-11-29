@@ -37,9 +37,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import type { Project } from "@/types/project"
 import { uploadVideo } from "@/api/project"
 import FakeVideo from "@/components/FakeVideo"
+import ProjectMembers from "@/components/ProjectMembers"
+import type { ProjectViewProps } from "@/types/project"
 import { getErrorMessage, showErrorToast } from "@/utils/toast"
 
 function formatFileSize(bytes: number) {
@@ -50,7 +51,7 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-export default function ProjectEditor(project: Project) {
+export default function ProjectEditor(project: ProjectViewProps) {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -304,7 +305,7 @@ export default function ProjectEditor(project: Project) {
                 </EmptyContent>
               </Empty>
             )}
-
+            <ProjectMembers members={project.members} />
           </section>
 
           {/* Right column */}

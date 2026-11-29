@@ -10,3 +10,13 @@ export type VersionSummary = {
   uploaderId: string;
   createdAt: string;
 };
+
+export type ProjectMember = {
+  id: string
+  email: string
+  role: "CUSTOMER" | "EDITOR"
+}
+
+export type ProjectViewProps = Project & {
+  members: ProjectMember[]
+}

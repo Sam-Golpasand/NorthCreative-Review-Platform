@@ -71,7 +71,7 @@ export default function InviteDialog({ projectId }: InviteDialogProps) {
         }
       >
         <UserPlus className="size-4" />
-        Invite customer
+        Invite collaborators
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-sm">
@@ -83,7 +83,7 @@ export default function InviteDialog({ projectId }: InviteDialogProps) {
               </DialogTitle>
 
               <DialogDescription className="text-brand-muted">
-                Share this link with your customer. It stops working once
+                Share this link with a collaborator. It stops working once
                 it has been used the number of times you chose.
               </DialogDescription>
             </DialogHeader>
@@ -119,11 +119,11 @@ export default function InviteDialog({ projectId }: InviteDialogProps) {
           <form onSubmit={handleInviteCreate} className="grid gap-4">
             <DialogHeader>
               <DialogTitle className="text-xl font-bold text-brand">
-                Invite a customer
+                Invite collaborators
               </DialogTitle>
 
               <DialogDescription className="text-brand-muted">
-                Create a link that lets a customer join this project.
+                Create a link that lets a collaborator join this project.
               </DialogDescription>
             </DialogHeader>
 

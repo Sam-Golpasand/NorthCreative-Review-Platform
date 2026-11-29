@@ -5,6 +5,7 @@ import com.editingplatform.dtos.CreateProjectRequest;
 import com.editingplatform.dtos.ProjectDetailsDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.dtos.VersionSummaryDTO;
+import com.editingplatform.dtos.ProjectMemberDTO;
 import com.editingplatform.security.CurrentUser;
 import com.editingplatform.service.ProjectService;
 import org.springframework.http.HttpStatus;
@@ -82,5 +83,13 @@ public class ProjectController {
         return ResponseEntity.ok(
                 projectService.getVersion(projectId, versionNo, currentUser.id())
         );
+    }
+
+    @GetMapping("/{projectId}/members")
+    public ResponseEntity<List<ProjectMemberDTO>> getProjectMembers(
+        @PathVariable UUID projectId) {
+
+        return ResponseEntity.ok(
+            projectService.getProjectMembers(projectId, currentUser.id()));
     }
 }
