@@ -15,7 +15,7 @@ export default function NotFound404() {
         </p>
 
         <Button
-          render={<Link to="/" />}
+          render={<Link to="/projects" />}
           className="mt-2 bg-brand text-brand-accent hover:bg-brand-hover"
         >
           Back to start

@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom"
+import { useEffect, useState } from "react"
 import { LayoutGrid, Settings, LogOut } from "lucide-react"
 import {
   Sidebar,
@@ -15,18 +16,41 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "../ui/sidebar"
-import { logout } from "@/api/client";
+import { getCurrentUser, logout } from "@/api/client";
+import type { User } from "@/types/auth"
+import { getErrorMessage, showErrorToast } from "@/utils/toast";
 
 const items = [
   { title: "Projects", icon: LayoutGrid, url: "/projects" },
-  { title: "Settings", icon: Settings, url: "/settings" },
+  // { title: "Settings", icon: Settings, url: "/settings" }, until we find something to fill it with
 ];
 
 export default function ProjectsLayout() {
-    const location = useLocation()
+  const location = useLocation()
+  const [user, setUser] = useState<User | null>(null)
+
+  useEffect(() => {
+    getCurrentUser()
+      .then(setUser)
+      .catch((error: unknown) => {
+        console.error("Failed to load account details:", error)
+        showErrorToast(
+          "Couldn't load account details",
+          getErrorMessage(error, "Please refresh the page and try again.")
+        )
+      })
+  }, [])
 
   async function handleLogout() {
-    await logout();
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Failed to sign out:", error)
+      showErrorToast(
+        "Couldn't sign out",
+        getErrorMessage(error, "Please try again.")
+      )
+    }
   }
 
   return (
@@ -90,14 +114,16 @@ export default function ProjectsLayout() {
             </p>
             <div className="flex items-center gap-3">
               <div className="flex size-9 items-center justify-center rounded-full bg-brand-accent text-xs font-semibold text-brand">
-                UN
+                {user?.email.charAt(0).toUpperCase() ?? "?"}
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-white">
-                  User Name
+                  <span className="block truncate">{user?.email ?? "Loading account…"}</span>
                 </p>
                 <p className="text-xs text-white/50">
-                  Role
+                  {user?.role
+                    ? user.role.charAt(0) + user.role.slice(1).toLowerCase()
+                    : ""}
                 </p>
               </div>
             </div>

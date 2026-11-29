@@ -125,17 +125,6 @@ public class NoteServiceImpl implements NoteService{
         return blob;
     }
     
-    // TODO also remove this after.
-    private Note createDummyNote(long timestampMs, long durationMs, String comment, String color) {
-        Note note = new Note();
-        note.setTimeStamp(timestampMs);
-        note.setNoteDuration(durationMs);
-        note.setComment(comment);
-        note.setColor(color);
-        note.setStatus(Status.ACTIVE);
-        note.setPublished(true);
-        return note;
-    }
     
     private String msToString(long ms) {
     

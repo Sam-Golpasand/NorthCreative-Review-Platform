@@ -1,8 +1,18 @@
-import { ArrowLeft, InfoIcon, Upload } from "lucide-react"
+import { ArrowLeft, FileVideo, Upload, XIcon } from "lucide-react"
 import { useState } from "react"
 import { Link } from "react-router-dom"
+import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment"
 import {
   Dialog,
   DialogClose,
@@ -29,16 +39,37 @@ import {
 } from "@/components/ui/empty"
 import { uploadVideo } from "@/api/project"
 import FakeVideo from "@/components/FakeVideo"
-import ProjectMembers from "../../components/ProjectMembers"
+import ProjectMembers from "@/components/ProjectMembers"
 import type { ProjectViewProps } from "@/types/project"
+import { getErrorMessage, showErrorToast } from "@/utils/toast"
+
+function formatFileSize(bytes: number) {
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  }
+
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 
 export default function ProjectEditor(project: ProjectViewProps) {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [dragging, setDragging] = useState(false)
 
   const latestVersion = project.latestVersion
   const hasVideo = latestVersion !== null
+
+  function selectFile(file: File | null | undefined) {
+    if (!file) return
+
+    if (file.type !== "video/mp4" && !file.name.toLowerCase().endsWith(".mp4")) {
+      showErrorToast("Unsupported file", "Choose an MP4 video file.")
+      return
+    }
+
+    setSelectedFile(file)
+  }
 
   async function handleUpload() {
     if (!selectedFile) return
@@ -48,11 +79,15 @@ export default function ProjectEditor(project: ProjectViewProps) {
       await uploadVideo(project.id, selectedFile)
       setSelectedFile(null)
       setUploadOpen(false)
+      window.location.reload()
     } catch (err) {
       console.error("Failed to upload video:", err)
+      showErrorToast(
+        "Couldn't upload video",
+        getErrorMessage(err, "Please check the video file and try again.")
+      )
     } finally {
       setUploading(false)
-      window.location.reload();
     }
   }
 
@@ -91,7 +126,13 @@ export default function ProjectEditor(project: ProjectViewProps) {
             <InviteDialog projectId={project.id} />
 
             {/* Upload new version */}
-            <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
+            <Dialog
+              open={uploadOpen}
+              onOpenChange={(open) => {
+                setUploadOpen(open)
+                if (!open) setDragging(false)
+              }}
+            >
               <DialogTrigger
                 render={
                   <Button className="h-auto gap-2 bg-brand px-4 py-3 text-sm font-semibold text-brand-accent hover:bg-brand-hover" />
@@ -115,26 +156,98 @@ export default function ProjectEditor(project: ProjectViewProps) {
                 </DialogHeader>
 
                 {/* File selection */}
-                <label className="flex cursor-pointer flex-col items-center rounded-lg border-2 border-brand-line bg-brand-canvas p-8 text-center">
-                  <Upload className="mb-3 size-8 text-brand-link" />
+                <div className="grid gap-3">
+                  <label
+                    htmlFor="video-file"
+                    onDragOver={(event) => {
+                      event.preventDefault()
+                      if (!uploading) setDragging(true)
+                    }}
+                    onDragLeave={(event) => {
+                      if (
+                        !event.currentTarget.contains(
+                          event.relatedTarget as Node | null
+                        )
+                      ) {
+                        setDragging(false)
+                      }
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault()
+                      setDragging(false)
+                      if (uploading) return
+                      selectFile(event.dataTransfer.files?.[0])
+                    }}
+                    className={cn(
+                      "flex cursor-pointer flex-col items-center rounded-lg border-2 border-dashed p-8 text-center transition-colors",
+                      uploading && "pointer-events-none opacity-60",
+                      dragging
+                        ? "border-brand-link bg-brand-accent/20"
+                        : "border-brand-line bg-brand-canvas hover:border-brand-link"
+                    )}
+                  >
+                    <Upload
+                      className={cn(
+                        "mb-3 size-8",
+                        dragging ? "text-brand" : "text-brand-link"
+                      )}
+                    />
 
-                  <span className="text-sm font-semibold text-brand">
-                    {selectedFile?.name ?? "Choose a video file"}
-                  </span>
+                    <span className="text-sm font-semibold text-brand">
+                      {dragging
+                        ? "Drop your video here"
+                        : "Drag and drop a video, or click to browse"}
+                    </span>
 
-                  <span className="mt-2 text-xs text-brand-muted">
-                    MP4
-                  </span>
+                    <span className="mt-2 text-xs text-brand-muted">
+                      MP4
+                    </span>
 
-                  <input
-                    type="file"
-                    accept=".mp4"
-                    className="sr-only"
-                    onChange={(event) =>
-                      setSelectedFile(event.target.files?.[0] ?? null)
-                    }
-                  />
-                </label>
+                    <input
+                      id="video-file"
+                      type="file"
+                      accept=".mp4,video/mp4"
+                      className="sr-only"
+                      disabled={uploading}
+                      onChange={(event) => {
+                        selectFile(event.target.files?.[0])
+                        event.target.value = ""
+                      }}
+                    />
+                  </label>
+
+                  {selectedFile && (
+                    <Attachment
+                      state={uploading ? "uploading" : "done"}
+                      className="w-full bg-white"
+                    >
+                      <AttachmentMedia>
+                        <FileVideo />
+                      </AttachmentMedia>
+
+                      <AttachmentContent>
+                        <AttachmentTitle title={selectedFile.name}>
+                          {selectedFile.name}
+                        </AttachmentTitle>
+
+                        <AttachmentDescription>
+                          {formatFileSize(selectedFile.size)} · MP4
+                        </AttachmentDescription>
+                      </AttachmentContent>
+
+                      <AttachmentActions>
+                        <AttachmentAction
+                          type="button"
+                          aria-label="Remove selected video"
+                          disabled={uploading}
+                          onClick={() => setSelectedFile(null)}
+                        >
+                          <XIcon />
+                        </AttachmentAction>
+                      </AttachmentActions>
+                    </Attachment>
+                  )}
+                </div>
 
                 <p className="text-xs text-brand-muted">
                   Version {(project.latestVersion ?? 0) + 1} will be created.

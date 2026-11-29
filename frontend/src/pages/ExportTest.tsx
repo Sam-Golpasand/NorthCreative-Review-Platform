@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getErrorMessage, showErrorToast } from "@/utils/toast";
 
 
 export default function Export() {
@@ -28,6 +29,10 @@ export default function Export() {
       
     } catch (e) {
       console.error("failed to download xml file", e);
+      showErrorToast(
+        "Couldn't export file",
+        getErrorMessage(e, "Please try again.")
+      )
     }
     }
   
