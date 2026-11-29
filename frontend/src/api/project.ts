@@ -1,4 +1,4 @@
-import type { Project, VersionSummary } from "@/types/project";
+import type { Project, VersionSummary, ProjectMember} from "@/types/project";
 import axios from "axios";
 
 export const api = axios.create({
@@ -45,4 +45,13 @@ export async function fetchProjectMarkers(projectId: string, versionNumber: numb
         { responseType: "blob" })
 
     return data;
+}
+
+export async function fetchProjectMembers(projectId: string): Promise<ProjectMember[]> {
+
+  const { data } = await api.get<ProjectMember[]>(
+    `/projects/${projectId}/members`
+  )
+
+  return data
 }

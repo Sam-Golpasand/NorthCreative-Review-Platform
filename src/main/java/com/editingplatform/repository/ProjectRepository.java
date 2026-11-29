@@ -1,5 +1,6 @@
 package com.editingplatform.repository;
 
+import com.editingplatform.dtos.ProjectMemberDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.model.Project;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -38,4 +39,15 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     boolean existsByIdAndCreatedById(@Param("projectId") UUID projectId,
                                      @Param("userId") UUID userId);
+
+    @Query("""
+    SELECT new com.editingplatform.dtos.ProjectMemberDTO(
+        u.id, u.email, u.role
+    )
+    FROM Project p
+    JOIN p.users u
+    WHERE p.id = :projectId
+    ORDER BY u.email
+    """)
+    List<ProjectMemberDTO> findProjectMembers(@Param("projectId") UUID projectId);
 }

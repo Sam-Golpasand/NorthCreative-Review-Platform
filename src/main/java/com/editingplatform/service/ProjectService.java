@@ -3,6 +3,7 @@ package com.editingplatform.service;
 import com.editingplatform.dtos.ProjectDetailsDTO;
 import com.editingplatform.dtos.ProjectSummaryDTO;
 import com.editingplatform.dtos.VersionSummaryDTO;
+import com.editingplatform.dtos.ProjectMemberDTO;
 
 import java.util.List;
 import java.util.UUID;
@@ -21,4 +22,6 @@ public interface ProjectService {
     ProjectSummaryDTO createProject(String title, UUID userId);
 
     void deleteProject(UUID projectId, UUID userId);
+
+    List<ProjectMemberDTO> getProjectMembers(UUID projectId, UUID userId);
 }

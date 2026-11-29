@@ -6,7 +6,6 @@ import com.editingplatform.dtos.VersionSummaryDTO;
 import com.editingplatform.model.Video;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,8 +15,6 @@ import com.editingplatform.repository.VideoRepository;
 import com.editingplatform.repository.UserRepository;
 import org.springframework.web.server.ResponseStatusException;
 
-
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -30,17 +27,20 @@ public class VideoServiceImpl implements VideoService {
     private final VideoRepository videoRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+    private final VideoCompressionService compressionService;
 
     private static final Logger log = LoggerFactory.getLogger(VideoServiceImpl.class);
 
     public VideoServiceImpl(ProjectRepository projectRepository,
                             VideoRepository videoRepository,
                             UserRepository userRepository,
-                            FileStorageService fileStorageService) {
+                            FileStorageService fileStorageService,
+                            VideoCompressionService compressionService) {
         this.projectRepository = projectRepository;
         this.videoRepository = videoRepository;
         this.userRepository = userRepository;
         this.fileStorageService = fileStorageService;
+        this.compressionService = compressionService;
     }
 
     @Override
@@ -67,7 +67,12 @@ public class VideoServiceImpl implements VideoService {
             Integer latest = projectSummaryDTO.latestVersion();
             int nextVersionNo = (latest == null) ? 1 : latest + 1;
 
-            String filePath = fileStorageService.store(file);
+            String filePath;
+
+            // Now always uploads compressed file
+            try (CompressedVideo compressed = compressionService.compress(file)) {
+                filePath = fileStorageService.store(compressed);
+            }
 
             Video uploadedVideo = new Video();
             uploadedVideo.setVersionNo(nextVersionNo);
@@ -92,31 +97,19 @@ public class VideoServiceImpl implements VideoService {
             }
 
         } catch (IOException e) {
+            log.error("Could not store video for project {}", projectId, e);
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR, "Could not store video", e);
         }
 
     }
 
-    public Resource getVideoFile(
-            UUID projectId,
-            int versionNo,
-            UUID userId) {
-
+    // No files read, just have filestorageservice build the presigned url and return that
+    @Override
+    public String getVideoUrl(UUID projectId, int versionNo, UUID userId) {
         findProject(projectId, userId);
-        String filePath = findFilePath(projectId, versionNo);
-
-        try {
-            return fileStorageService.load(filePath);
-        } catch (FileNotFoundException e) {
-            log.error("Video file missing for project {} version {}: {}", projectId, versionNo, filePath, e);
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Video file not found", e);
-        } catch (IOException e) {
-            log.error("Could not read video file {}", filePath, e);
-            throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, "Could not read video", e);
-        }
+        String storageKey = findFilePath(projectId, versionNo);
+        return fileStorageService.getPlaybackUrl(storageKey);
     }
 
     private void deleteQuietly(String filePath) {
@@ -126,7 +119,6 @@ public class VideoServiceImpl implements VideoService {
             log.warn("Could not delete video file {}", filePath, e);
         }
     }
-
 
     private boolean isMp4(MultipartFile file) throws IOException {
         try (InputStream in = file.getInputStream()) {
@@ -151,6 +143,7 @@ public class VideoServiceImpl implements VideoService {
                 ));
     }
 
+    // finds the storage key of a video
     private String findFilePath(
             UUID projectId, int versionNo) {
         return videoRepository.findFilePath(projectId, versionNo)
