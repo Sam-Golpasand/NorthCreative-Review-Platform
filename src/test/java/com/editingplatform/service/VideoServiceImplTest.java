@@ -17,15 +17,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.core.io.Resource;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.io.FileNotFoundException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+
 
 @ExtendWith(MockitoExtension.class)
 class VideoServiceImplTest {
@@ -248,4 +251,47 @@ class VideoServiceImplTest {
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
     }
+  
+    @Test
+    void videoUrlIsReturnedForMember() {
+        when(projectRepository.getProjectForUser(projectId, userId))
+                .thenReturn(Optional.of(new ProjectSummaryDTO(projectId, "Film", 2)));
+        when(videoRepository.findFilePath(projectId, 2)).thenReturn(Optional.of("stored-key"));
+        when(fileStorageService.getPlaybackUrl("stored-key"))
+                .thenReturn("https://storage.example.com/stored-key?signature=abc");
+
+        String url = videoService.getVideoUrl(projectId, 2, userId);
+
+        assertEquals("https://storage.example.com/stored-key?signature=abc", url);
+    }
+
+    @Test
+    void videoUrlGivesNOT_FOUNDForNonMember() {
+        when(projectRepository.getProjectForUser(projectId, userId)).thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> videoService.getVideoUrl(projectId, 1, userId));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Project not found", exception.getReason());
+        verifyNoInteractions(videoRepository, fileStorageService);
+    }
+
+    @Test
+    void videoUrlGivesNOT_FOUNDWhenVersionDoesNotExist() {
+        when(projectRepository.getProjectForUser(projectId, userId))
+                .thenReturn(Optional.of(new ProjectSummaryDTO(projectId, "Film", 2)));
+        when(videoRepository.findFilePath(projectId, 99)).thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> videoService.getVideoUrl(projectId, 99, userId));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Version not found", exception.getReason());
+        verifyNoInteractions(fileStorageService);
+    }
+
+
 }
