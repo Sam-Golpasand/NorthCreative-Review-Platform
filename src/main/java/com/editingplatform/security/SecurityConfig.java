@@ -66,6 +66,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/projects/*/versions/*/markers/download").hasRole("EDITOR")
                 // Imports
                 .requestMatchers(HttpMethod.POST, "/api/projects/*/versions/*/markers/import").hasRole("EDITOR")
+                // Submit drafts
+                .requestMatchers(HttpMethod.POST, "/api/projects/*/versions/*/notes/submit").authenticated()
 
                 // Projects
                 .requestMatchers(HttpMethod.POST, "/api/projects").hasRole("EDITOR")
