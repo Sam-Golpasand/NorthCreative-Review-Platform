@@ -8,5 +8,6 @@ public record NoteDTO(
         double timeStamp,
         float noteDuration,
         String color,
-        boolean published
+        boolean published,
+        String authorName
 ) {}

@@ -54,6 +54,20 @@ public class NoteController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/notes/{noteId}/publish")
+    public void publishNote(
+            @PathVariable UUID projectId,
+            @PathVariable int versionNo,
+            @PathVariable UUID noteId
+    ) {
+        noteService.publishNote(
+                projectId,
+                versionNo,
+                user.id(),
+                noteId
+        );
+    }
+
     @GetMapping("/notes")
     public List<NoteDTO> getNotes(
             @PathVariable UUID projectId,
@@ -102,4 +116,6 @@ public class NoteController {
     public Map<String, Integer> submit(@PathVariable UUID projectId, @PathVariable int versionNo) {
         return Map.of("submitted", noteService.submitNotes(projectId, versionNo));
     }
+
+
 }

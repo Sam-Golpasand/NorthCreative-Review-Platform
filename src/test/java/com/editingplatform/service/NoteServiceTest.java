@@ -59,7 +59,7 @@ class NoteServiceTest {
         note.setComment("meow 1");
         note.setColor("red");
         note.setStatus(Status.ACTIVE);
-        note.setPublished(true);
+        note.setPublished(false);
 
         // Makes the mock repository to return our test note
         when(noteRepository.findExportableNotes(

@@ -23,11 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert"
+
 import InviteDialog from "@/components/InviteDialog"
 import {
   Empty,
@@ -272,7 +268,7 @@ export default function ProjectEditor(project: ProjectViewProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[2fr_1fr]">
+        <div className="space-y-5">
           {/* Left column */}
           <section className="min-w-0 space-y-4">
 
@@ -307,30 +303,6 @@ export default function ProjectEditor(project: ProjectViewProps) {
             )}
             <ProjectMembers members={project.members} />
           </section>
-
-          {/* Right column */}
-          <aside className="min-h-100 overflow-hidden rounded-xl border bg-white">
-
-            <div className="border-b p-5">
-              <h2 className="text-sm font-semibold text-brand">
-                Customer feedback
-              </h2>
-
-              <p className="mt-1 text-xs text-brand-muted">
-                Only shared notes appear here.
-              </p>
-            </div>
-
-            <div className="p-4">
-              <Alert>
-                <AlertTitle>time</AlertTitle>
-                <AlertDescription>
-                  You can add components and dependencies to your app using the cli.
-                </AlertDescription>
-              </Alert>
-            </div>
-
-          </aside>
         </div>
       </div>
     </main>

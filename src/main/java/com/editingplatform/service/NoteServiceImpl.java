@@ -106,7 +106,7 @@ public class NoteServiceImpl implements NoteService{
             note.setColor(marker.color());
             note.setComment(marker.comment());
             note.setStatus(Status.ACTIVE);
-            note.setPublished(true);
+            note.setPublished(false);
             notes.add(note);
         }
 
@@ -145,7 +145,7 @@ public class NoteServiceImpl implements NoteService{
         note.setColor(request.color());
         note.setStatus(Status.ACTIVE);
         note.setTimeStamp(Math.round(request.timeStamp() * 1000));
-        note.setPublished(true);
+        note.setPublished(false);
 
         noteRepository.save(note);
     }
@@ -189,6 +189,36 @@ public class NoteServiceImpl implements NoteService{
     }
 
     @Override
+    @Transactional
+    public void publishNote(
+            UUID projectId,
+            int versionNo,
+            UUID userId,
+            UUID noteId) {
+
+        projectRepository.getProjectForUser(projectId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Project not found"));
+
+        Note note = noteRepository.findById(noteId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Note not found"));
+
+        if (!note.getVideo().getProject().getId().equals(projectId)
+                || note.getVideo().getVersionNo() != versionNo) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Note not found");
+        }
+
+        if (!note.getUser().getId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Only the author can publish this note");
+        }
+
+        note.setPublished(true);
+    }
+
+    @Override
     public List<NoteDTO> getPublishedNotes(UUID projectId, int versionId) {
         return noteRepository.findByVideoAndPublished(projectId, versionId, true)
                 .stream().map(this::toDTO).toList();
@@ -201,7 +231,7 @@ public class NoteServiceImpl implements NoteService{
     }
 
     private NoteDTO toDTO(Note note) {
-        return new NoteDTO(note.getId(), note.getComment(), note.getTimeStamp(), note.getNoteDuration(), note.getColor(), note.isPublished());
+        return new NoteDTO(note.getId(), note.getComment(), note.getTimeStamp(), note.getNoteDuration(), note.getColor(), note.isPublished(), note.getUser().getEmail());
     }
 
     @Override

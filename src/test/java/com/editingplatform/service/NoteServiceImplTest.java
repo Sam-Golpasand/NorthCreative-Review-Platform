@@ -74,7 +74,7 @@ class NoteServiceImplTest {
                 .thenReturn(Optional.of(author));
 
         NoteDTO request = new NoteDTO(
-                null, "Adjust the lighting", 12.5, 10, "#4f46e5", true);
+                null, "Adjust the lighting", 12.5, 10, "#4f46e5", true, null);
 
         // Act
         service.createNote(projectId, 1, userId, request);
@@ -101,7 +101,7 @@ class NoteServiceImplTest {
                 .thenReturn(Optional.empty());
 
         NoteDTO request = new NoteDTO(
-                null, "Adjust the lighting", 12.5, 10, "#4f46e5", true);
+                null, "Adjust the lighting", 12.5, 10, "#4f46e5", true, null);
 
         ResponseStatusException error = assertThrows(
                 ResponseStatusException.class,

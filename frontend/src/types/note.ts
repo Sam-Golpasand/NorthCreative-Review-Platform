@@ -1,8 +1,11 @@
 export type Note = {
-  id: string;
+  id: string | null;
   comment: string;
   timeStamp: number;
+  noteDuration: number;
   color: string;
+  published: boolean;
+  authorName?: string;
 };
 
 export type VideoPlayerProps = {
