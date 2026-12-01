@@ -387,6 +387,9 @@ class NoteServiceTest {
 
     // Helper for the publish tests
     private Note note(long timeStamp, String comment, boolean published) {
+        User author = new User();
+        author.setEmail("ligma@balls.com");
+
         Note note = new Note();
         note.setTimeStamp(timeStamp);
         note.setNoteDuration(500f);
@@ -394,6 +397,8 @@ class NoteServiceTest {
         note.setComment(comment);
         note.setStatus(Status.ACTIVE);
         note.setPublished(published);
+
+        note.setUser(author);
         return note;
     }
 

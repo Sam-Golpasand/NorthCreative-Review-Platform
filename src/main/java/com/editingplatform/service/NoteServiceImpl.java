@@ -55,7 +55,6 @@ public class NoteServiceImpl implements NoteService{
     @Override
     @Transactional
     public int importNotes(UUID projectId, int versionId, MultipartFile file) {
-
         // check the file
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
@@ -106,7 +105,7 @@ public class NoteServiceImpl implements NoteService{
             note.setColor(marker.color());
             note.setComment(marker.comment());
             note.setStatus(Status.ACTIVE);
-            note.setPublished(false);
+            note.setPublished(true);
             notes.add(note);
         }
 

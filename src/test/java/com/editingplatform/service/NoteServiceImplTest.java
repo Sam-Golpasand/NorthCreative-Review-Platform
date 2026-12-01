@@ -61,7 +61,7 @@ class NoteServiceImplTest {
     }
 
     @Test
-    void createNoteSavesPublishedNoteWithMilliseconds() {
+    void createNoteSavesDraftWithMilliseconds() {
         // Arrange
         allowProjectAccess();
 
@@ -90,7 +90,7 @@ class NoteServiceImplTest {
                 () -> assertEquals(12500L, saved.getTimeStamp()),
                 () -> assertEquals("#4f46e5", saved.getColor()),
                 () -> assertEquals(Status.ACTIVE, saved.getStatus()),
-                () -> assertTrue(saved.isPublished()),
+                () -> assertFalse(saved.isPublished()),
                 () -> assertSame(video, saved.getVideo()),
                 () -> assertSame(author, saved.getUser()));
     }
