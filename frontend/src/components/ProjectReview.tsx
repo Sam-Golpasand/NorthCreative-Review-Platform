@@ -28,6 +28,7 @@ type ProjectReviewProps = {
     projectId: string
     versionNo: number
     members: ProjectMember[]
+    currentUserEmail: string
     canInvite?: boolean
     canDownloadMarkers?: boolean
     canUploadMarkers?: boolean
@@ -37,6 +38,7 @@ export default function ProjectReview({
     projectId,
     versionNo,
     members,
+    currentUserEmail,
     canInvite = false,
     canDownloadMarkers = false,
     canUploadMarkers = false,
@@ -217,6 +219,7 @@ export default function ProjectReview({
             <ProjectComments
                 projectId={projectId}
                 versionNo={versionNo}
+                currentUserEmail={currentUserEmail}
                 notes={notes}
                 currentTime={currentTime}
                 isPlaying={isPlaying}

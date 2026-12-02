@@ -21,6 +21,7 @@ function formatTime(seconds: number) {
 type ProjectCommentsProps = {
     projectId: string
     versionNo: number
+    currentUserEmail: string
     notes: Note[]
     currentTime: number
     isPlaying: boolean
@@ -43,6 +44,7 @@ type ProjectCommentsProps = {
 export default function ProjectComments({
     projectId,
     versionNo,
+    currentUserEmail,
     notes,
     currentTime,
     isPlaying,
@@ -232,30 +234,30 @@ export default function ProjectComments({
                                             </Button>
                                         )}
 
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon-sm"
-                                            aria-label={`Delete note at ${formatTime(item.timeStamp)}`}
-                                            title={
-                                                item.id
-                                                    ? "Delete note"
-                                                    : "Refresh to delete this note"
-                                            }
-                                            disabled={!item.id || deletingId !== null}
-                                            onClick={() => {
-                                                if (item.id) onDeleteNote(item.id)
-                                            }}
-                                            className="text-brand-muted hover:bg-red-50 hover:text-red-600"
-                                        >
-                                            <Trash2
-                                                className={
-                                                    deletingId === item.id
-                                                        ? "animate-pulse"
-                                                        : ""
-                                                }
-                                            />
-                                        </Button>
+                                        {item.id &&
+                                            item.authorName?.toLowerCase() ===
+                                                currentUserEmail.toLowerCase() && (
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon-sm"
+                                                    aria-label={`Delete note at ${formatTime(item.timeStamp)}`}
+                                                    title="Delete note"
+                                                    disabled={deletingId !== null}
+                                                    onClick={() => {
+                                                        if (item.id) onDeleteNote(item.id)
+                                                    }}
+                                                    className="text-brand-muted hover:bg-red-50 hover:text-red-600"
+                                                >
+                                                    <Trash2
+                                                        className={
+                                                            deletingId === item.id
+                                                                ? "animate-pulse"
+                                                                : ""
+                                                        }
+                                                    />
+                                                </Button>
+                                            )}
                                     </div>
                                 </div>
                             </article>

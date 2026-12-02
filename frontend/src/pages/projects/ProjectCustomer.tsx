@@ -46,6 +46,7 @@ export default function ProjectCustomer(project: ProjectViewProps) {
                 projectId={project.id}
                 versionNo={latestVersion}
                 members={project.members}
+                currentUserEmail={project.currentUserEmail}
             />
         ) : (
             <section className="min-w-0 space-y-4">

@@ -97,6 +97,6 @@ export default function ProjectView() {
   }
 
   return user.role === "CUSTOMER"
-    ? <ProjectCustomer {...project} members={members} />
-    : <ProjectEditor {...project} members={members} />
+    ? <ProjectCustomer {...project} members={members} currentUserEmail={user.email} />
+    : <ProjectEditor {...project} members={members} currentUserEmail={user.email} />
 }

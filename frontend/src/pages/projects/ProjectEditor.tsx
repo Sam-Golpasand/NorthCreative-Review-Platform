@@ -269,6 +269,7 @@ export default function ProjectEditor(project: ProjectViewProps) {
               projectId={project.id}
               versionNo={latestVersion}
               members={project.members}
+              currentUserEmail={project.currentUserEmail}
               canInvite
               canDownloadMarkers
               canUploadMarkers
