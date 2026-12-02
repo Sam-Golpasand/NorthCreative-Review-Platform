@@ -8,10 +8,6 @@ export type Note = {
   authorName?: string;
 };
 
-export type VideoPlayerProps = {
-  projectId: string
-  versionNo: number
-}
 
 export const NOTE_COLORS = [
   { name: "Purple", value: "#4f46e5" },

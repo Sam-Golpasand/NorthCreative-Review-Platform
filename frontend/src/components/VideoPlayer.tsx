@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react"
 import {Clock3, MessageSquare, Plus, Trash2} from "lucide-react"
 
-import { createNote, getNotesForProject, deleteNotes, publishNote } from "@/api/notes"
+import {
+    createNote,
+    deleteNotes,
+    getNotesForProject,
+    publishNote,
+} from "@/api/notes"
 import { Button } from "@/components/ui/button"
-import { type Note, type VideoPlayerProps, NOTE_COLORS } from "@/types/note"
+import { type Note, NOTE_COLORS } from "@/types/note"
 import {isAxiosError} from "axios";
 
 function formatTime(seconds: number) {
@@ -12,18 +17,18 @@ function formatTime(seconds: number) {
   return `${minutes}:${String(value % 60).padStart(2, "0")}`
 }
 
-export default function VideoPlayer({
-                                     projectId,
-                                     versionNo,
-                                   }: VideoPlayerProps) {
 
-    // Video
+export default function VideoPlayer({projectId, versionNo, }: {projectId: string, versionNo: number}) {
+
     const videoRef = useRef<HTMLVideoElement>(null)
 
-    // Notes
-    const [text, setText] = useState("")
+    const [note, setNote] = useState<{text: string, isDraft: boolean, color: string}>({
+        text: "",
+        isDraft: false,
+        color: "#4f46e5",
+    })
+
     const [notes, setNotes] = useState<Note[]>([])
-    const [noteColor, setNoteColor] = useState("#4f46e5")
     const [currentTime, setCurrentTime] = useState(0)
     const [duration, setDuration] = useState(0)
     const [isPlaying, setIsPlaying] = useState(false)
@@ -70,14 +75,14 @@ export default function VideoPlayer({
     const [deletingId, setDeletingId] = useState<string | null>(null)
 
   async function saveNote() {
-    if (!videoRef.current || !text.trim() || saving) return
+    if (!videoRef.current || !note.text.trim() || saving) return
       const newNote: Note = {
           id: null,
-          comment: text.trim(),
+          comment: note.text.trim(),
           timeStamp: videoRef.current.currentTime,
           noteDuration: 0,
-          color: noteColor,
-          published: false
+          color: note.color,
+          published: !note.isDraft
       }
 
     setSaving(true)
@@ -85,7 +90,7 @@ export default function VideoPlayer({
 
     try {
         await createNote(projectId, versionNo, newNote)
-        setText("")
+        setNote((previous) => ({ ...previous, text: "" }))
 
         const savedNotes = await getNotesForProject(projectId, versionNo)
 
@@ -270,7 +275,7 @@ export default function VideoPlayer({
                 </div>
 
                 {/* Scrollable comments */}
-                <div className="max-h-120 flex-1 overflow-y-auto p-4">
+                <div className="max-h-120 flex-1 overflow-y-auto p-3">
                     {loading ? (
                         <p
                             role="status"
@@ -289,7 +294,7 @@ export default function VideoPlayer({
                             </p>
                         </div>
                     ) : (
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {notes.map((note, index) => (
                                 <article
                                     key={note.id ?? index}
@@ -302,8 +307,8 @@ export default function VideoPlayer({
                                         }}
                                     />
 
-                                    <div className="p-3">
-                                        <div className="mb-2 flex items-center justify-between gap-2">
+                                    <div className="p-2">
+                                        <div className="mb-1 flex items-center justify-between gap-2">
                                             <button
                                                 type="button"
                                                 onClick={() => jumpToNote(note)}
@@ -328,15 +333,15 @@ export default function VideoPlayer({
                     </span>
                                         </div>
 
-                                        <p className="mb-1 text-xs font-semibold text-brand">
+                                        <p className="mb-0.5 text-xs font-semibold text-brand">
                                             {note.authorName || "Unknown user"}
                                         </p>
                                         
-                                        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-brand">
+                                        <p className="whitespace-pre-wrap break-words text-xs leading-snug text-brand">
                                             {note.comment}
                                         </p>
 
-                                        <div className="mt-3 flex items-center justify-end gap-2 border-t border-brand-line pt-2">
+                                        <div className="mt-2 flex items-center justify-end gap-2 border-t border-brand-line pt-1.5">
                                             {!note.published && note.id && (
                                                 <Button
                                                     type="button"
@@ -403,8 +408,10 @@ export default function VideoPlayer({
               id="video-note"
               rows={3}
               placeholder="What should the editor know?"
-              value={text}
-              onChange={(event) => setText(event.target.value)}
+              value={note.text}
+              onChange={(event) =>
+                  setNote((previous) => ({ ...previous, text: event.target.value }))
+              }
               className="w-full resize-y rounded-lg border border-brand-line bg-white p-3 text-sm text-brand outline-none transition-colors placeholder:text-brand-muted focus:border-brand-link focus:ring-2 focus:ring-brand-link/15 disabled:cursor-not-allowed disabled:opacity-60"
           />
 
@@ -418,10 +425,15 @@ export default function VideoPlayer({
                                     key={color.value}
                                     type="button"
                                     aria-label={color.name}
-                                    aria-pressed={noteColor === color.value}
-                                    onClick={() => setNoteColor(color.value)}
+                                    aria-pressed={note.color === color.value}
+                                    onClick={() =>
+                                        setNote((previous) => ({
+                                            ...previous,
+                                            color: color.value,
+                                        }))
+                                    }
                                     className={`size-6 rounded-full border-2 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-link disabled:cursor-not-allowed disabled:opacity-50 ${
-                                        noteColor === color.value
+                                        note.color === color.value
                                             ? "border-white ring-2 ring-brand"
                                             : "border-transparent"
                                     }`}
@@ -430,15 +442,32 @@ export default function VideoPlayer({
                             ))}
                         </div>
 
-                        <Button
-                            type="button"
-                            onClick={saveNote}
-                            disabled={!text.trim() || saving || isPlaying || loading}
-                            className="mt-4 w-full gap-2 bg-brand text-brand-accent hover:bg-brand-hover"
-                        >
-                            <Plus className="size-4" />
-                            {saving ? "Saving…" : "Save draft"}
-                        </Button>
+                        <div className="mt-3 flex items-center justify-between gap-3">
+                            <label className="flex items-center gap-2 text-xs text-brand-muted">
+                                <input
+                                    type="checkbox"
+                                    checked={note.isDraft}
+                                    onChange={(event) =>
+                                        setNote((previous) => ({
+                                            ...previous,
+                                            isDraft: event.target.checked,
+                                        }))
+                                    }
+                                    className="size-4 accent-brand-link"
+                                />
+                                Save as draft instead
+                            </label>
+
+                            <Button
+                                type="button"
+                                onClick={saveNote}
+                                disabled={!note.text.trim() || saving || isPlaying || loading}
+                                className="gap-2 bg-brand px-3 text-brand-accent hover:bg-brand-hover"
+                            >
+                                <Plus className="size-4" />
+                                {saving ? "Saving…" : note.isDraft ? "Save draft" : "Publish"}
+                            </Button>
+                        </div>
                     </fieldset>
 
                     {isPlaying && (
