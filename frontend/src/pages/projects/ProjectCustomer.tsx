@@ -2,7 +2,7 @@ import type { ProjectViewProps } from "@/types/project"
 import { ArrowLeft } from "lucide-react"
 import { Link } from "react-router-dom"
 import ProjectMembers from "../../components/ProjectMembers"
-import VideoPlayer from "@/components/VideoPlayer"
+import ProjectReview from "@/components/ProjectReview"
 
 import {
     Empty,
@@ -41,12 +41,14 @@ export default function ProjectCustomer(project: ProjectViewProps) {
             </p>
           </div>
         </div>
-        {/* Left column */}
+        {hasVideo ? (
+            <ProjectReview
+                projectId={project.id}
+                versionNo={latestVersion}
+                members={project.members}
+            />
+        ) : (
             <section className="min-w-0 space-y-4">
-
-                {hasVideo ? (
-                    <VideoPlayer projectId={project.id} versionNo={latestVersion} />
-                ) : (
                     <Empty className="min-h-100 border">
                         <EmptyHeader>
                             <EmptyTitle>No video yet</EmptyTitle>
@@ -56,10 +58,10 @@ export default function ProjectCustomer(project: ProjectViewProps) {
                             </EmptyDescription>
                         </EmptyHeader>
                     </Empty>
-                )}
                 <ProjectMembers members={project.members} />
             </section>
-        </div>
+        )}
+      </div>
     </main>
   )
 }

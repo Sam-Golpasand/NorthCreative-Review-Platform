@@ -34,7 +34,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { uploadVideo } from "@/api/project"
-import VideoPlayer from "@/components/VideoPlayer"
+import ProjectReview from "@/components/ProjectReview"
 import ProjectMembers from "@/components/ProjectMembers"
 import type { ProjectViewProps } from "@/types/project"
 import { getErrorMessage, showErrorToast } from "@/utils/toast"
@@ -270,11 +270,14 @@ export default function ProjectEditor(project: ProjectViewProps) {
 
         <div className="space-y-5">
           {/* Left column */}
-          <section className="min-w-0 space-y-4">
-
-            {hasVideo ? (
-                <VideoPlayer projectId={project.id} versionNo={latestVersion} />
-            ) : (
+          {hasVideo ? (
+            <ProjectReview
+              projectId={project.id}
+              versionNo={latestVersion}
+              members={project.members}
+            />
+          ) : (
+            <section className="min-w-0 space-y-4">
               <Empty className="min-h-100 border">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
@@ -300,9 +303,9 @@ export default function ProjectEditor(project: ProjectViewProps) {
                   </Button>
                 </EmptyContent>
               </Empty>
-            )}
-            <ProjectMembers members={project.members} />
-          </section>
+              <ProjectMembers members={project.members} />
+            </section>
+          )}
         </div>
       </div>
     </main>
