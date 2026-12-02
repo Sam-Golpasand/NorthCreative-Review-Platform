@@ -164,6 +164,7 @@ export default function ProjectReview({
                     videoRef={videoRef}
                     currentTime={currentTime}
                     duration={duration}
+                    isPlaying={isPlaying}
                     notes={notes}
                     hoveredNote={hoveredNote}
                     onDurationChange={setDuration}
