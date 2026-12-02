@@ -3,14 +3,14 @@
 This is Sam. Here’s our project. It’s split into two parts: frontend and backend. The backend is built with Spring Boot, and we’re using JDBC for the database (so no findById() magic—just pure SQL).
 
 To run the project, start by running:
-Bash
+
 ```bash
 mvn spring-boot:run
 ```
 Make sure your terminal is in the root working directory—the path should end with `editingplatform/`.
 
 Next, open a new terminal, navigate into the frontend/ folder, and run:
-```Bash
+```bash
 
 pnpm run dev
 ```
