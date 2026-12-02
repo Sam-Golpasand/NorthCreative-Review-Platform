@@ -8,9 +8,9 @@ import {
     publishNote,
 } from "@/api/notes"
 import { fetchProjectMarkers } from "@/api/project"
-import ProjectComments from "@/components/ProjectComments"
-import ProjectMembers from "@/components/ProjectMembers"
-import VideoPlayer from "@/components/VideoPlayer"
+import ProjectComments from "./ProjectComments"
+import ProjectMembers from "./ProjectMembers"
+import VideoPlayer from "./VideoPlayer"
 import type { Note } from "@/types/note"
 import type { ProjectMember } from "@/types/project"
 import { getErrorMessage, showErrorToast } from "@/utils/toast"

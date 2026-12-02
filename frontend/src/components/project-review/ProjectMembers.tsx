@@ -5,9 +5,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "./ui/card"
+} from "@/components/ui/card"
 
-import InviteDialog from "@/components/InviteDialog"
+import InviteDialog from "./InviteDialog"
 import type { ProjectMember } from "@/types/project"
 
 type ProjectMembersProps = {

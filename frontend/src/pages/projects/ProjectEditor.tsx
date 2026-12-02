@@ -32,8 +32,8 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { uploadVideo } from "@/api/project"
-import ProjectReview from "@/components/ProjectReview"
-import ProjectMembers from "@/components/ProjectMembers"
+import ProjectMembers from "@/components/project-review/ProjectMembers"
+import ProjectReview from "@/components/project-review/ProjectReview"
 import type { ProjectViewProps } from "@/types/project"
 import { getErrorMessage, showErrorToast } from "@/utils/toast"
 

@@ -1,8 +1,8 @@
 import type { ProjectViewProps } from "@/types/project"
 import { ArrowLeft } from "lucide-react"
 import { Link } from "react-router-dom"
-import ProjectMembers from "../../components/ProjectMembers"
-import ProjectReview from "@/components/ProjectReview"
+import ProjectMembers from "@/components/project-review/ProjectMembers"
+import ProjectReview from "@/components/project-review/ProjectReview"
 
 import {
     Empty,

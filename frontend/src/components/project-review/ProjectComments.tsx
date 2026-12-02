@@ -9,7 +9,7 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import MarkerUploadDialog from "@/components/MarkerUploadDialog"
+import MarkerUploadDialog from "./MarkerUploadDialog"
 import { type Note, NOTE_COLORS } from "@/types/note"
 
 function formatTime(seconds: number) {
