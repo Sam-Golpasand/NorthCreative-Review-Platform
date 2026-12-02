@@ -12,4 +12,8 @@ public interface NoteService {
     List<NoteDTO> getPublishedNotes(UUID projectId, int versionId);
     List<NoteDTO> getUnpublishedNotes(UUID projectId, int versionId);
     int submitNotes(UUID projectId, int versionId);
+    void deleteNote(UUID projectId, int versionNo, UUID userId, UUID noteId);
+    void createNote(UUID projectId, int versionNo, UUID userId, NoteDTO request);
+    List<NoteDTO> getNotes(UUID projectId, int versionNo);
+    void publishNote(UUID projectId, int versionNo, UUID userId, UUID noteId);
 }

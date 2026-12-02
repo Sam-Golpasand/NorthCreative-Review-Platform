@@ -29,12 +29,26 @@ export async function getProjectDetails(projectId: string) {
     return data;
 }
 
-export async function uploadVideo(projectId: string, file: File): Promise<VersionSummary> {
+export async function uploadVideo(
+  projectId: string,
+  file: File,
+  onProgress?: (progress: number | null) => void,
+): Promise<VersionSummary> {
 
     const formData = new FormData()
     formData.append("file", file)
 
-    const { data } = await api.post<VersionSummary>(`/projects/${projectId}/versions`, formData)
+    const { data } = await api.post<VersionSummary>(
+      `/projects/${projectId}/versions`,
+      formData,
+      {
+        onUploadProgress: (event) => {
+          onProgress?.(
+            event.total ? Math.min(1, event.loaded / event.total) : null,
+          )
+        },
+      },
+    )
 
     return data;
 }
@@ -45,6 +59,22 @@ export async function fetchProjectMarkers(projectId: string, versionNumber: numb
         { responseType: "blob" })
 
     return data;
+}
+
+export async function importProjectMarkers(
+  projectId: string,
+  versionNumber: number,
+  file: File,
+): Promise<{ imported: number }> {
+  const formData = new FormData()
+  formData.append("file", file)
+
+  const { data } = await api.post<{ imported: number }>(
+    `/projects/${projectId}/versions/${versionNumber}/markers/import`,
+    formData,
+  )
+
+  return data
 }
 
 export async function fetchProjectMembers(projectId: string): Promise<ProjectMember[]> {

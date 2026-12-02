@@ -18,5 +18,6 @@ export type ProjectMember = {
 }
 
 export type ProjectViewProps = Project & {
-  members: ProjectMember[]
+  members: ProjectMember[];
+  currentUserEmail: string;
 }
