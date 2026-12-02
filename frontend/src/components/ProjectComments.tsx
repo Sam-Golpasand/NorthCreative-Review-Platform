@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Clock3, MessageSquare, Plus, Trash2 } from "lucide-react"
+import { Clock3, MessageSquare, Pause, Plus, Send, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { type Note, NOTE_COLORS } from "@/types/note"
@@ -95,68 +95,93 @@ export default function ProjectComments({
                         {notes.map((item, index) => (
                             <article
                                 key={item.id ?? index}
-                                className="overflow-hidden rounded-lg border border-brand-line bg-white"
+                                className="rounded-lg border border-brand-line bg-white"
                             >
-                                <div
-                                    className="h-1"
-                                    style={{
-                                        backgroundColor: item.color || "#4f46e5",
-                                    }}
-                                />
+                                <div className="flex items-start gap-2 p-2">
+                                    <div className="min-w-0 flex-1">
+                                        <div className="mb-1 flex items-center gap-2">
+                                            <div className="inline-flex min-w-0 items-center gap-1.5">
+                                                <span
+                                                    role="img"
+                                                    aria-label={`Marker color ${item.color || "#4f46e5"}`}
+                                                    title={`Marker color ${item.color || "#4f46e5"}`}
+                                                    className="size-2.5 shrink-0 rounded-full ring-1 ring-black/10"
+                                                    style={{
+                                                        backgroundColor: item.color || "#4f46e5",
+                                                    }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onJumpToNote(item)}
+                                                    onPointerEnter={() => onHoverNote(item)}
+                                                    onPointerLeave={() => onHoverNote(null)}
+                                                    onFocus={() => onHoverNote(item)}
+                                                    onBlur={() => onHoverNote(null)}
+                                                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-brand-canvas px-2 py-1 font-mono text-xs font-semibold text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-link"
+                                                >
+                                                    <Clock3 className="size-3" />
+                                                    {formatTime(item.timeStamp)}
+                                                </button>
+                                            </div>
 
-                                <div className="p-2">
-                                    <div className="mb-1 flex items-center justify-between gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => onJumpToNote(item)}
-                                            onPointerEnter={() => onHoverNote(item)}
-                                            onPointerLeave={() => onHoverNote(null)}
-                                            onFocus={() => onHoverNote(item)}
-                                            onBlur={() => onHoverNote(null)}
-                                            className="inline-flex items-center gap-1.5 rounded-md bg-brand-canvas px-2 py-1 font-mono text-xs font-semibold text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-link"
-                                        >
-                                            <Clock3 className="size-3" />
-                                            {formatTime(item.timeStamp)}
-                                        </button>
+                                            <span
+                                                className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                                                    item.published
+                                                        ? "bg-green-50 text-green-700"
+                                                        : "bg-amber-50 text-amber-700"
+                                                }`}
+                                            >
+                                                {item.published ? "Published" : "Draft"}
+                                            </span>
+                                        </div>
 
-                                        <span
-                                            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                                                item.published
-                                                    ? "bg-green-50 text-green-700"
-                                                    : "bg-amber-50 text-amber-700"
-                                            }`}
-                                        >
-                                            {item.published ? "Published" : "Draft"}
-                                        </span>
+                                        <p className="mb-0.5 text-xs font-semibold text-brand">
+                                            {item.authorName || "Unknown user"}
+                                        </p>
+
+                                        <p className="whitespace-pre-wrap break-words text-xs leading-snug text-brand">
+                                            {item.comment}
+                                        </p>
                                     </div>
 
-                                    <p className="mb-0.5 text-xs font-semibold text-brand">
-                                        {item.authorName || "Unknown user"}
-                                    </p>
-
-                                    <p className="whitespace-pre-wrap break-words text-xs leading-snug text-brand">
-                                        {item.comment}
-                                    </p>
-
-                                    <div className="mt-2 flex items-center justify-end gap-2 border-t border-brand-line pt-1.5">
+                                    <div className="flex shrink-0 flex-col gap-1">
                                         {!item.published && item.id && (
                                             <Button
                                                 type="button"
-                                                variant="outline"
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                aria-label={
+                                                    publishingId === item.id
+                                                        ? "Publishing note"
+                                                        : "Publish note"
+                                                }
+                                                title={
+                                                    publishingId === item.id
+                                                        ? "Publishing note"
+                                                        : "Publish note"
+                                                }
                                                 disabled={
                                                     publishingId !== null || deletingId !== null
                                                 }
-                                                onClick={() => onPublishNote(item.id!)}
-                                                className="h-8 px-3 text-xs"
+                                                onClick={() => {
+                                                    if (item.id) onPublishNote(item.id)
+                                                }}
+                                                className="text-brand-muted"
                                             >
-                                                {publishingId === item.id
-                                                    ? "Publishing…"
-                                                    : "Publish"}
+                                                <Send
+                                                    className={
+                                                        publishingId === item.id
+                                                            ? "animate-pulse"
+                                                            : ""
+                                                    }
+                                                />
                                             </Button>
                                         )}
 
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
                                             aria-label={`Delete note at ${formatTime(item.timeStamp)}`}
                                             title={
                                                 item.id
@@ -167,14 +192,16 @@ export default function ProjectComments({
                                             onClick={() => {
                                                 if (item.id) onDeleteNote(item.id)
                                             }}
-                                            className="rounded-md p-2 text-brand-muted transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-40"
+                                            className="text-brand-muted hover:bg-red-50 hover:text-red-600"
                                         >
                                             <Trash2
-                                                className={`size-4 ${
-                                                    deletingId === item.id ? "animate-pulse" : ""
-                                                }`}
+                                                className={
+                                                    deletingId === item.id
+                                                        ? "animate-pulse"
+                                                        : ""
+                                                }
                                             />
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
                             </article>
@@ -187,9 +214,11 @@ export default function ProjectComments({
                 <div className="mb-3 flex items-center justify-between gap-2">
                     <label
                         htmlFor="video-note"
-                        className="text-xs font-semibold text-brand"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-brand"
                     >
-                        Add a timestamp comment
+                        <span aria-live="polite">
+                            {isPlaying ? "Pause to add a comment" : "Add a timestamp comment"}
+                        </span>
                     </label>
 
                     <span className="rounded-md border border-brand-line bg-white px-2 py-1 font-mono text-xs text-brand-link">
@@ -266,12 +295,6 @@ export default function ProjectComments({
                         </Button>
                     </div>
                 </fieldset>
-
-                {isPlaying && (
-                    <p className="mt-3 text-xs text-brand-muted">
-                        Pause the video to add a comment.
-                    </p>
-                )}
 
                 {error && (
                     <p role="alert" className="mt-3 text-sm text-red-600">
