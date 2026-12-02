@@ -1,5 +1,11 @@
-import { ArrowLeft, FileVideo, Upload, XIcon } from "lucide-react"
-import { useState } from "react"
+import {
+  ArrowLeft,
+  FileVideo,
+  LoaderCircle,
+  Upload,
+  XIcon,
+} from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
 
@@ -49,9 +55,24 @@ export default function ProjectEditor(project: ProjectViewProps) {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
+  const allowUnloadRef = useRef(false)
   const latestVersion = project.latestVersion
   const hasVideo = latestVersion !== null
+
+  useEffect(() => {
+    if (!uploading) return
+
+    function warnBeforeLeaving(event: BeforeUnloadEvent) {
+      if (allowUnloadRef.current) return
+      event.preventDefault()
+      event.returnValue = ""
+    }
+
+    window.addEventListener("beforeunload", warnBeforeLeaving)
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving)
+  }, [uploading])
 
   function selectFile(file: File | null | undefined) {
     if (!file) return
@@ -68,10 +89,15 @@ export default function ProjectEditor(project: ProjectViewProps) {
     if (!selectedFile) return
 
     try {
+      allowUnloadRef.current = false
       setUploading(true)
-      await uploadVideo(project.id, selectedFile)
+      setUploadProgress(0)
+      await uploadVideo(project.id, selectedFile, (progress) => {
+        setUploadProgress(progress)
+      })
       setSelectedFile(null)
       setUploadOpen(false)
+      allowUnloadRef.current = true
       window.location.reload()
     } catch (err) {
       console.error("Failed to upload video:", err)
@@ -81,6 +107,7 @@ export default function ProjectEditor(project: ProjectViewProps) {
       )
     } finally {
       setUploading(false)
+      setUploadProgress(null)
     }
   }
 
@@ -119,6 +146,7 @@ export default function ProjectEditor(project: ProjectViewProps) {
             <Dialog
               open={uploadOpen}
               onOpenChange={(open) => {
+                if (!open && uploading) return
                 setUploadOpen(open)
                 if (!open) setDragging(false)
               }}
@@ -127,12 +155,16 @@ export default function ProjectEditor(project: ProjectViewProps) {
                 render={
                   <Button className="h-auto gap-2 bg-brand px-4 py-3 text-sm font-semibold text-brand-accent hover:bg-brand-hover" />
                 }
+                disabled={uploading}
               >
                 <Upload className="size-4" />
                 {hasVideo ? "Upload new version" : "Upload video"}
               </DialogTrigger>
 
-              <DialogContent className="sm:max-w-md">
+              <DialogContent
+                className="sm:max-w-md"
+                showCloseButton={!uploading}
+              >
                 <DialogHeader>
                   <DialogTitle className="text-xl font-bold text-brand">
                     {hasVideo ? "Upload new version" : "Upload your first video"}
@@ -239,21 +271,98 @@ export default function ProjectEditor(project: ProjectViewProps) {
                   )}
                 </div>
 
-                <p className="text-xs text-brand-muted">
-                  Version {(project.latestVersion ?? 0) + 1} will be created.
+                <p className="rounded-lg border border-brand-line bg-brand-canvas px-3 py-2 text-xs text-brand-muted">
+                  This upload will be added as{" "}
+                  <span className="font-semibold text-brand">
+                    version {(project.latestVersion ?? 0) + 1}
+                  </span>
+                  .
                 </p>
 
+                {uploading && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex items-start gap-3 rounded-lg border border-brand-line bg-brand-canvas p-3"
+                  >
+                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-link">
+                      <LoaderCircle className="size-4 animate-spin" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-sm font-medium text-brand">
+                          {uploadProgress === 1
+                            ? "Preparing your video"
+                            : "Uploading your video"}
+                        </p>
+                        {uploadProgress !== null && uploadProgress < 1 && (
+                          <span className="shrink-0 text-xs tabular-nums text-brand-muted">
+                            {Math.round(uploadProgress * 100)}%
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-brand-muted">
+                        {uploadProgress === 1
+                          ? "Transfer complete. The server is compressing and preparing your new version."
+                          : "Keep this page open while the upload completes. It can’t be canceled once started."}
+                      </p>
+                      <div
+                        role="progressbar"
+                        aria-label={
+                          uploadProgress === 1
+                            ? "Preparing video"
+                            : "Uploading video"
+                        }
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={
+                          uploadProgress === null
+                            ? undefined
+                            : Math.round(uploadProgress * 100)
+                        }
+                        className="mt-3 h-1.5 overflow-hidden rounded-full bg-brand-line"
+                      >
+                        <div
+                          className={`h-full rounded-full bg-brand-link transition-[width] duration-300 ${
+                            uploadProgress === 1
+                              ? "w-1/3 animate-pulse"
+                              : ""
+                          }`}
+                          style={
+                            uploadProgress !== null && uploadProgress < 1
+                              ? { width: `${uploadProgress * 100}%` }
+                              : undefined
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <DialogFooter>
-                  <DialogClose render={<Button variant="outline" />}>
-                    Cancel
-                  </DialogClose>
+                  {uploading ? (
+                    <Button type="button" variant="outline" disabled>
+                      Upload in progress
+                    </Button>
+                  ) : (
+                    <DialogClose render={<Button variant="outline" />}>
+                      Cancel
+                    </DialogClose>
+                  )}
 
                   <Button
                     disabled={!selectedFile || uploading}
                     onClick={handleUpload}
                     className="bg-brand text-brand-accent hover:bg-brand-hover"
                   >
-                    {uploading ? "Uploading…" : "Upload version"}
+                    {uploading ? (
+                      <>
+                        <LoaderCircle className="size-4 animate-spin" />
+                        {uploadProgress === 1 ? "Processing…" : "Uploading…"}
+                      </>
+                    ) : (
+                      "Upload version"
+                    )}
                   </Button>
                 </DialogFooter>
               </DialogContent>
