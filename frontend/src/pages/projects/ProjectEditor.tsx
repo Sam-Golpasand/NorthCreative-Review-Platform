@@ -23,7 +23,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-
 import {
   Empty,
   EmptyContent,
@@ -51,7 +50,6 @@ export default function ProjectEditor(project: ProjectViewProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const [dragging, setDragging] = useState(false)
-
   const latestVersion = project.latestVersion
   const hasVideo = latestVersion !== null
 
@@ -273,6 +271,7 @@ export default function ProjectEditor(project: ProjectViewProps) {
               members={project.members}
               canInvite
               canDownloadMarkers
+              canUploadMarkers
             />
           ) : (
             <section className="min-w-0 space-y-4">

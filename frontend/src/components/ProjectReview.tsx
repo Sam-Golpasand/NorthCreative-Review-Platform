@@ -30,6 +30,7 @@ type ProjectReviewProps = {
     members: ProjectMember[]
     canInvite?: boolean
     canDownloadMarkers?: boolean
+    canUploadMarkers?: boolean
 }
 
 export default function ProjectReview({
@@ -38,6 +39,7 @@ export default function ProjectReview({
     members,
     canInvite = false,
     canDownloadMarkers = false,
+    canUploadMarkers = false,
 }: ProjectReviewProps) {
     const videoRef = useRef<HTMLVideoElement>(null)
     const [notes, setNotes] = useState<Note[]>([])
@@ -213,6 +215,8 @@ export default function ProjectReview({
             </div>
 
             <ProjectComments
+                projectId={projectId}
+                versionNo={versionNo}
                 notes={notes}
                 currentTime={currentTime}
                 isPlaying={isPlaying}
@@ -222,6 +226,7 @@ export default function ProjectReview({
                 publishingId={publishingId}
                 deletingId={deletingId}
                 canDownloadMarkers={canDownloadMarkers}
+                canUploadMarkers={canUploadMarkers}
                 downloadingMarkers={downloadingMarkers}
                 onCreateNote={saveNote}
                 onJumpToNote={jumpToNote}

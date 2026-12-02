@@ -47,6 +47,22 @@ export async function fetchProjectMarkers(projectId: string, versionNumber: numb
     return data;
 }
 
+export async function importProjectMarkers(
+  projectId: string,
+  versionNumber: number,
+  file: File,
+): Promise<{ imported: number }> {
+  const formData = new FormData()
+  formData.append("file", file)
+
+  const { data } = await api.post<{ imported: number }>(
+    `/projects/${projectId}/versions/${versionNumber}/markers/import`,
+    formData,
+  )
+
+  return data
+}
+
 export async function fetchProjectMembers(projectId: string): Promise<ProjectMember[]> {
 
   const { data } = await api.get<ProjectMember[]>(

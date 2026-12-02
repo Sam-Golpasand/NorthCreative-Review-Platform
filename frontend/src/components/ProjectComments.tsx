@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import MarkerUploadDialog from "@/components/MarkerUploadDialog"
 import { type Note, NOTE_COLORS } from "@/types/note"
 
 function formatTime(seconds: number) {
@@ -18,6 +19,8 @@ function formatTime(seconds: number) {
 }
 
 type ProjectCommentsProps = {
+    projectId: string
+    versionNo: number
     notes: Note[]
     currentTime: number
     isPlaying: boolean
@@ -27,6 +30,7 @@ type ProjectCommentsProps = {
     publishingId: string | null
     deletingId: string | null
     canDownloadMarkers: boolean
+    canUploadMarkers: boolean
     downloadingMarkers: boolean
     onCreateNote: (text: string, color: string, isDraft: boolean) => Promise<boolean>
     onJumpToNote: (note: Note) => void
@@ -37,6 +41,8 @@ type ProjectCommentsProps = {
 }
 
 export default function ProjectComments({
+    projectId,
+    versionNo,
     notes,
     currentTime,
     isPlaying,
@@ -46,6 +52,7 @@ export default function ProjectComments({
     publishingId,
     deletingId,
     canDownloadMarkers,
+    canUploadMarkers,
     downloadingMarkers,
     onCreateNote,
     onJumpToNote,
@@ -75,38 +82,43 @@ export default function ProjectComments({
                         Review comments
                     </h2>
 
-                    {canDownloadMarkers && (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label={
-                                downloadingMarkers
-                                    ? "Downloading markers"
-                                    : "Download markers"
-                            }
-                            title={
-                                downloadingMarkers
-                                    ? "Downloading markers"
-                                    : "Download markers"
-                            }
-                            disabled={downloadingMarkers}
-                            onClick={onDownloadMarkers}
-                            className="ml-auto text-brand-muted"
-                        >
-                            <Download
-                                className={downloadingMarkers ? "animate-pulse" : ""}
+                    <div className="ml-auto flex items-center gap-1">
+                        {canUploadMarkers && (
+                            <MarkerUploadDialog
+                                projectId={projectId}
+                                versionNo={versionNo}
                             />
-                        </Button>
-                    )}
+                        )}
 
-                    <span
-                        className={`rounded-full bg-brand-canvas px-2 py-0.5 text-xs text-brand-muted ${
-                            canDownloadMarkers ? "" : "ml-auto"
-                        }`}
-                    >
-                        {notes.length}
-                    </span>
+                        {canDownloadMarkers && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={
+                                    downloadingMarkers
+                                        ? "Downloading markers"
+                                        : "Download markers"
+                                }
+                                title={
+                                    downloadingMarkers
+                                        ? "Downloading markers"
+                                        : "Download markers"
+                                }
+                                disabled={downloadingMarkers}
+                                onClick={onDownloadMarkers}
+                                className="text-brand-muted"
+                            >
+                                <Download
+                                    className={downloadingMarkers ? "animate-pulse" : ""}
+                                />
+                            </Button>
+                        )}
+
+                        <span className="rounded-full bg-brand-canvas px-2 py-0.5 text-xs text-brand-muted">
+                            {notes.length}
+                        </span>
+                    </div>
                 </div>
 
                 <p className="mt-2 text-xs text-brand-muted">
