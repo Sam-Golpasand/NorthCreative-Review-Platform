@@ -1,5 +1,12 @@
 import { useState } from "react"
-import { Clock3, MessageSquare, Pause, Plus, Send, Trash2 } from "lucide-react"
+import {
+    Clock3,
+    Download,
+    MessageSquare,
+    Plus,
+    Send,
+    Trash2,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { type Note, NOTE_COLORS } from "@/types/note"
@@ -19,11 +26,14 @@ type ProjectCommentsProps = {
     error: string | null
     publishingId: string | null
     deletingId: string | null
+    canDownloadMarkers: boolean
+    downloadingMarkers: boolean
     onCreateNote: (text: string, color: string, isDraft: boolean) => Promise<boolean>
     onJumpToNote: (note: Note) => void
     onHoverNote: (note: Note | null) => void
     onPublishNote: (noteId: string) => void
     onDeleteNote: (noteId: string) => void
+    onDownloadMarkers: () => void
 }
 
 export default function ProjectComments({
@@ -35,11 +45,14 @@ export default function ProjectComments({
     error,
     publishingId,
     deletingId,
+    canDownloadMarkers,
+    downloadingMarkers,
     onCreateNote,
     onJumpToNote,
     onHoverNote,
     onPublishNote,
     onDeleteNote,
+    onDownloadMarkers,
 }: ProjectCommentsProps) {
     const [note, setNote] = useState({
         text: "",
@@ -62,7 +75,36 @@ export default function ProjectComments({
                         Review comments
                     </h2>
 
-                    <span className="ml-auto rounded-full bg-brand-canvas px-2 py-0.5 text-xs text-brand-muted">
+                    {canDownloadMarkers && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={
+                                downloadingMarkers
+                                    ? "Downloading markers"
+                                    : "Download markers"
+                            }
+                            title={
+                                downloadingMarkers
+                                    ? "Downloading markers"
+                                    : "Download markers"
+                            }
+                            disabled={downloadingMarkers}
+                            onClick={onDownloadMarkers}
+                            className="ml-auto text-brand-muted"
+                        >
+                            <Download
+                                className={downloadingMarkers ? "animate-pulse" : ""}
+                            />
+                        </Button>
+                    )}
+
+                    <span
+                        className={`rounded-full bg-brand-canvas px-2 py-0.5 text-xs text-brand-muted ${
+                            canDownloadMarkers ? "" : "ml-auto"
+                        }`}
+                    >
                         {notes.length}
                     </span>
                 </div>

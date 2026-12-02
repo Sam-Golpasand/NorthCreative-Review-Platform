@@ -7,11 +7,13 @@ import {
     getNotesForProject,
     publishNote,
 } from "@/api/notes"
+import { fetchProjectMarkers } from "@/api/project"
 import ProjectComments from "@/components/ProjectComments"
 import ProjectMembers from "@/components/ProjectMembers"
 import VideoPlayer from "@/components/VideoPlayer"
 import type { Note } from "@/types/note"
 import type { ProjectMember } from "@/types/project"
+import { getErrorMessage, showErrorToast } from "@/utils/toast"
 
 function toDisplayNotes(notes: Note[]) {
     return notes
@@ -26,12 +28,16 @@ type ProjectReviewProps = {
     projectId: string
     versionNo: number
     members: ProjectMember[]
+    canInvite?: boolean
+    canDownloadMarkers?: boolean
 }
 
 export default function ProjectReview({
     projectId,
     versionNo,
     members,
+    canInvite = false,
+    canDownloadMarkers = false,
 }: ProjectReviewProps) {
     const videoRef = useRef<HTMLVideoElement>(null)
     const [notes, setNotes] = useState<Note[]>([])
@@ -44,6 +50,7 @@ export default function ProjectReview({
     const [hoveredNote, setHoveredNote] = useState<Note | null>(null)
     const [publishingId, setPublishingId] = useState<string | null>(null)
     const [deletingId, setDeletingId] = useState<string | null>(null)
+    const [downloadingMarkers, setDownloadingMarkers] = useState(false)
 
     useEffect(() => {
         let cancelled = false
@@ -155,6 +162,32 @@ export default function ProjectReview({
         }
     }
 
+    async function handleDownloadMarkers() {
+        if (downloadingMarkers) return
+
+        setDownloadingMarkers(true)
+
+        try {
+            const blob = await fetchProjectMarkers(projectId, versionNo)
+            const url = window.URL.createObjectURL(blob)
+            const link = document.createElement("a")
+            link.href = url
+            link.download = `markers-v${versionNo}.fcpxml`
+            document.body.append(link)
+            link.click()
+            link.remove()
+            window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+        } catch (requestError) {
+            console.error("Failed to download markers:", requestError)
+            showErrorToast(
+                "Couldn't download markers",
+                getErrorMessage(requestError, "Please try again."),
+            )
+        } finally {
+            setDownloadingMarkers(false)
+        }
+    }
+
     return (
         <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0 space-y-4">
@@ -173,7 +206,10 @@ export default function ProjectReview({
                     onJumpToNote={jumpToNote}
                     onHoverNote={setHoveredNote}
                 />
-                <ProjectMembers members={members} />
+                <ProjectMembers
+                    members={members}
+                    inviteProjectId={canInvite ? projectId : undefined}
+                />
             </div>
 
             <ProjectComments
@@ -185,11 +221,14 @@ export default function ProjectReview({
                 error={error}
                 publishingId={publishingId}
                 deletingId={deletingId}
+                canDownloadMarkers={canDownloadMarkers}
+                downloadingMarkers={downloadingMarkers}
                 onCreateNote={saveNote}
                 onJumpToNote={jumpToNote}
                 onHoverNote={setHoveredNote}
                 onPublishNote={(noteId) => void handlePublish(noteId)}
                 onDeleteNote={(noteId) => void handleDelete(noteId)}
+                onDownloadMarkers={() => void handleDownloadMarkers()}
             />
         </div>
     )

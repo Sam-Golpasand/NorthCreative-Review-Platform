@@ -24,7 +24,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 
-import InviteDialog from "@/components/InviteDialog"
 import {
   Empty,
   EmptyContent,
@@ -117,9 +116,6 @@ export default function ProjectEditor(project: ProjectViewProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-
-            {/* Invite customer */}
-            <InviteDialog projectId={project.id} />
 
             {/* Upload new version */}
             <Dialog
@@ -275,6 +271,8 @@ export default function ProjectEditor(project: ProjectViewProps) {
               projectId={project.id}
               versionNo={latestVersion}
               members={project.members}
+              canInvite
+              canDownloadMarkers
             />
           ) : (
             <section className="min-w-0 space-y-4">
@@ -303,7 +301,10 @@ export default function ProjectEditor(project: ProjectViewProps) {
                   </Button>
                 </EmptyContent>
               </Empty>
-              <ProjectMembers members={project.members} />
+              <ProjectMembers
+                members={project.members}
+                inviteProjectId={project.id}
+              />
             </section>
           )}
         </div>

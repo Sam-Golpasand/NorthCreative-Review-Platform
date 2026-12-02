@@ -7,14 +7,17 @@ import {
   CardTitle,
 } from "./ui/card"
 
+import InviteDialog from "@/components/InviteDialog"
 import type { ProjectMember } from "@/types/project"
 
 type ProjectMembersProps = {
   members: ProjectMember[]
+  inviteProjectId?: string
 }
 
 export default function ProjectMembers({
   members,
+  inviteProjectId,
 }: ProjectMembersProps) {
 
   const customers = members.filter(
@@ -35,7 +38,10 @@ export default function ProjectMembers({
             </CardDescription>
           </div>
 
-          <Users className="h-5 w-5 text-muted-foreground" />
+          <div className="flex items-center gap-3">
+            {inviteProjectId && <InviteDialog projectId={inviteProjectId} />}
+            <Users className="h-5 w-5 text-muted-foreground" />
+          </div>
         </div>
       </CardHeader>
 

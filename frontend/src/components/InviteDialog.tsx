@@ -67,7 +67,10 @@ export default function InviteDialog({ projectId }: InviteDialogProps) {
     <Dialog open={inviteOpen} onOpenChange={handleInviteOpenChange}>
       <DialogTrigger
         render={
-          <Button className="h-auto gap-2 bg-brand px-4 py-3 text-sm font-semibold text-brand-accent hover:bg-brand-hover" />
+          <Button
+            variant="outline"
+            className="h-9 gap-2 border-brand-line bg-white px-3 text-sm font-medium text-brand hover:bg-brand-canvas"
+          />
         }
       >
         <UserPlus className="size-4" />
