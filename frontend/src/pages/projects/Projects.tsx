@@ -15,14 +15,16 @@ import type { Project } from "@/types/project";
 import { FolderOpen, FolderPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Field, FieldGroup } from "@/components/ui/field"
-import { useNavigate } from "react-router-dom";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import type { User } from "@/types/auth";
 import { getErrorMessage, showErrorToast } from "@/utils/toast";
 
 export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([])
+  const user = useOutletContext<User | null>()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -52,13 +54,12 @@ export default function Projects() {
 
     try {
       const project: Project = await createProject(title)
-
-    navigate(`/projects/${project.id}`)
-    } catch (e: unknown) {
-      console.error(e)
+      navigate(`/projects/${project.id}`)
+    } catch (error: unknown) {
+      console.error(error)
       showErrorToast(
         "Couldn't create project",
-        getErrorMessage(e, "Please check the project name and try again.")
+        getErrorMessage(error, "Please check the project name and try again.")
       )
     }
   }
@@ -69,39 +70,43 @@ export default function Projects() {
         <div>
           <h2 className="text-2xl font-semibold text-brand">Your projects</h2>
           <p className="mt-1 text-sm text-brand-muted">
-            Manage your video review projects.
+            {user?.role === "CUSTOMER"
+              ? "Projects are shared with you by invitation. Ask your project editor to invite you."
+              : "Manage your video review projects."}
           </p>
         </div>
-        <Dialog>
-          <DialogTrigger
-            render={
-              <Button className="bg-brand text-brand-accent hover:bg-brand-hover">
-                <FolderPlus />
-                Create project
-              </Button>
-            }
-          />
-          <DialogContent className="sm:max-w-sm">
-            <form onSubmit={handleProjectCreate} className="grid gap-4">
-              <DialogHeader>
-                <DialogTitle>Create new project</DialogTitle>
-                <DialogDescription>
-                  Create a project to upload a video for customer review.
-                </DialogDescription>
-              </DialogHeader>
-              <FieldGroup>
-                <Field>
-                  <Label htmlFor="projectname">Project name</Label>
-                  <Input id="projectname" name="projectname" autoComplete="off" />
-                </Field>
-              </FieldGroup>
-              <DialogFooter>
-                <DialogClose render={<Button variant="outline">Cancel</Button>} />
-                <Button type="submit">Create project</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        {user && user.role !== "CUSTOMER" && (
+          <Dialog>
+            <DialogTrigger
+              render={
+                <Button className="bg-brand text-brand-accent hover:bg-brand-hover">
+                  <FolderPlus />
+                  Create project
+                </Button>
+              }
+            />
+            <DialogContent className="sm:max-w-sm">
+              <form onSubmit={handleProjectCreate} className="grid gap-4">
+                <DialogHeader>
+                  <DialogTitle>Create new project</DialogTitle>
+                  <DialogDescription>
+                    Create a project to upload a video for customer review.
+                  </DialogDescription>
+                </DialogHeader>
+                <FieldGroup>
+                  <Field>
+                    <Label htmlFor="projectname">Project name</Label>
+                    <Input id="projectname" name="projectname" autoComplete="off" />
+                  </Field>
+                </FieldGroup>
+                <DialogFooter>
+                  <DialogClose render={<Button variant="outline">Cancel</Button>} />
+                  <Button type="submit">Create project</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -113,7 +118,9 @@ export default function Projects() {
               </EmptyMedia>
               <EmptyTitle>No projects yet</EmptyTitle>
               <EmptyDescription>
-                Your projects will appear here once they are created.
+                {user?.role === "CUSTOMER"
+                  ? "Projects will appear here after your project editor invites you."
+                  : "Your projects will appear here once they are created."}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

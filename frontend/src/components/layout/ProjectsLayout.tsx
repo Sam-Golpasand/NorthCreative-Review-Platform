@@ -137,7 +137,7 @@ export default function ProjectsLayout() {
           <SidebarTrigger />
           <h1 className="text-sm font-medium">Projects</h1>
         </header>
-        <Outlet />
+        <Outlet context={user} />
       </SidebarInset>
     </SidebarProvider>
   );
