@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom"
 import { useEffect, useState } from "react"
-import { LayoutGrid, Settings, LogOut } from "lucide-react"
+import { LayoutGrid, LogOut } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
