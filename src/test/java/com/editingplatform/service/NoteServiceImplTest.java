@@ -21,6 +21,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -60,8 +62,9 @@ class NoteServiceImplTest {
                 userRepository);
     }
 
-    @Test
-    void createNoteSavesDraftWithMilliseconds() {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void createNotePersistsRequestedPublicationStateAndMilliseconds(boolean published) {
         // Arrange
         allowProjectAccess();
 
@@ -74,7 +77,7 @@ class NoteServiceImplTest {
                 .thenReturn(Optional.of(author));
 
         NoteDTO request = new NoteDTO(
-                null, "Adjust the lighting", 12.5, 10, "#4f46e5", true, null);
+                null, "Adjust the lighting", 12.5, 10, "#4f46e5", published, null);
 
         // Act
         service.createNote(projectId, 1, userId, request);
@@ -90,7 +93,7 @@ class NoteServiceImplTest {
                 () -> assertEquals(12500L, saved.getTimeStamp()),
                 () -> assertEquals("#4f46e5", saved.getColor()),
                 () -> assertEquals(Status.ACTIVE, saved.getStatus()),
-                () -> assertFalse(saved.isPublished()),
+                () -> assertEquals(published, saved.isPublished()),
                 () -> assertSame(video, saved.getVideo()),
                 () -> assertSame(author, saved.getUser()));
     }

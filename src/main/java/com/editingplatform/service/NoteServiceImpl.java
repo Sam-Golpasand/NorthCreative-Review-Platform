@@ -144,7 +144,7 @@ public class NoteServiceImpl implements NoteService{
         note.setColor(request.color());
         note.setStatus(Status.ACTIVE);
         note.setTimeStamp(Math.round(request.timeStamp() * 1000));
-        note.setPublished(false);
+        note.setPublished(request.published());
 
         noteRepository.save(note);
     }
