@@ -1,6 +1,7 @@
 package com.editingplatform.controller;
 
 import com.editingplatform.dtos.NoteDTO;
+import com.editingplatform.security.CurrentUser;
 import com.editingplatform.service.NoteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class NoteControllerTest {
 
     private NoteService noteService;
+    private CurrentUser currentUser;
     private MockMvc mockMvc;
 
     private final UUID projectId = UUID.randomUUID();
@@ -38,11 +40,12 @@ class NoteControllerTest {
     @BeforeEach
     void setUp() {
         noteService = mock(NoteService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new NoteController(noteService)).build();
+        currentUser = mock(CurrentUser.class);
+        mockMvc = MockMvcBuilders.standaloneSetup(new NoteController(currentUser, noteService)).build();
     }
 
     private NoteDTO note(String comment, boolean published) {
-        return new NoteDTO(UUID.randomUUID(), 1500L, 2.0f, "red", comment, published);
+        return new NoteDTO(UUID.randomUUID(), comment, 1500.0, 2.0f, "red", published, "Reviewer");
     }
 
     @Test
