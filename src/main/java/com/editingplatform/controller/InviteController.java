@@ -11,7 +11,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/invite_links")
-@CrossOrigin(origins = "http://localhost:5173")
 public class InviteController {
 
     private final InviteService inviteService;
