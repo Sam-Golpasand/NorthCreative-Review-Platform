@@ -1,4 +1,4 @@
-# Editing Platform
+# Video Review Platform
 
 Editing Platform is a collaborative video review application split into a Spring Boot backend and a React frontend. It supports projects, invites, role-based access, video review, comments and markers, and Cloudflare R2-backed file storage.
 
@@ -28,7 +28,7 @@ R2_ACCESS_KEY_ID=your-access-key-id
 R2_SECRET_ACCESS_KEY=your-secret-access-key
 R2_BUCKET=your-bucket-name
 ```
-Do note that i have included the .env file for the final submission.
+Do note that i have included the .env file for the final submission. Wouldn't normally do this but for the sake of the submission, this was easiest.
 
 The H2 database is stored in `data/productiondb`, and video cleanup is disabled by default.
 
